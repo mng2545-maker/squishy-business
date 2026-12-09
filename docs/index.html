@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Squish Drop</title>
+<meta name="claude:search" content="A small pre-order shop for squishy toys, built as a full-screen scroll story: one product at a time, centered and large, gliding into the next with smooth transitions. Each scene has a price, short copy and a Pre-order button, ending in a simple checkout form. Soft pastel backgrounds, clean serif type, like a premium product launch page.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet, premium product launch. One squishy at a time, nothing else competing.
+   IDEA: a gallery spotlight. Each scene is a pedestal; scrolling hands the light to the next piece.
+   PICTURE: her own product cutouts, centered and large, gliding and shrinking between scenes.
+   COLOUR and TYPE: one pastel tint per scene (blush, sky, lavender), plum ink, plum pill buttons. Instrument Serif + Instrument Sans.
+   LAYOUT: full-screen snap scenes; product center, copy left (bottom on phones), progress rail and next arrow right, checkout last. */
+:root{color-scheme:light;--ink:#2a2130;--mut:#6c5f72;--line:rgba(42,33,48,.14);--hot:#c93c74;--paper:#fffdfe;
+  --serif:"Instrument Serif",Georgia,serif;--sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:#f6e4ec;color:var(--ink);font:16px/1.55 var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.top{position:fixed;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px clamp(18px,4vw,44px);z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.mark{font:400 24px/1 var(--serif);letter-spacing:.01em}
+.tr{display:flex;gap:8px}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.6);backdrop-filter:blur(8px);border-radius:999px;padding:9px 16px;min-height:40px;font-size:14px;font-weight:500;animation:drop .5s var(--ease)}
+@keyframes drop{from{opacity:0;transform:translateY(-10px)}}
+.chip b{font-weight:600}
+.deck{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;outline:0}
+.deck::-webkit-scrollbar{display:none}
+.deck.pre{scroll-snap-type:none}
+.rail.off{opacity:0;pointer-events:none}.rail{transition:opacity .4s}
+.scene{position:relative;height:100vh;height:100svh;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden}
+.art{--s:min(64vh,40vw);position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);will-change:transform,opacity;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sq{position:absolute;inset:0;transform-origin:50% 85%}
+.sq.go{animation:squish .7s var(--ease)}
+@keyframes squish{0%{transform:none}22%{transform:scale(1.12,.84)}48%{transform:scale(.94,1.07)}72%{transform:scale(1.03,.98)}100%{transform:none}}
+.art img{position:absolute;object-fit:contain;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.one{inset:0;width:100%;height:100%}
+.pk1{width:58%;height:58%;left:21%;top:0}
+.pk2{width:84%;height:40%;left:8%;bottom:0}
+.st1{width:34%;height:34%;right:4%;top:8%}
+.st2{width:100%;height:70%;left:0;bottom:6%}
+.my1{width:100%;height:70%;left:0;top:15%;filter:blur(12px) saturate(1.2);opacity:.75}
+.q{position:absolute;inset:0;display:grid;place-items:center;font:italic 400 calc(var(--s)*.8)/1 var(--serif);color:var(--ink);pointer-events:none}
+.copy{position:absolute;left:clamp(24px,6vw,96px);top:50%;width:min(340px,25vw);transform:translateY(-50%);will-change:translate,opacity}
+.cin{display:grid;gap:14px}
+.kick{margin:0;font-size:14px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 12px}
+.left{color:var(--hot);font-weight:600}
+.copy h2{margin:0;font:400 clamp(40px,4.6vw,64px)/1 var(--serif);text-wrap:balance;letter-spacing:-.01em}
+.desc{margin:0;color:var(--mut);max-width:34ch}
+.inc{margin:0;font-size:14px}
+.buy{display:flex;align-items:center;flex-wrap:wrap;gap:12px 16px;margin-top:6px}
+.pr{font:400 40px/1 var(--serif);white-space:nowrap}
+.ctl{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+a.cta{display:inline-flex;align-items:center;text-decoration:none;margin-top:8px}
+.cta{border:0;border-radius:999px;background:var(--ink);color:#fff;font-weight:600;padding:0 26px;min-height:50px;transition:transform .35s var(--ease),background .3s;white-space:nowrap}
+.cta:hover{transform:translateY(-2px);background:#000}
+.cta[aria-disabled=true]{background:#b9aebc;transform:none;cursor:not-allowed}
+.cta.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.step{display:inline-flex;align-items:center;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--line);background:rgba(255,255,255,.6)}
+.step button{width:44px;height:46px;border:0;background:none;font-size:20px}
+.step span{min-width:22px;text-align:center;font-weight:600}
+.reveal>*{opacity:0;transform:translateY(18px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.scene.on .reveal>*{opacity:1;transform:none}
+.scene.on .reveal>*:nth-child(2){transition-delay:.06s}.scene.on .reveal>*:nth-child(3){transition-delay:.12s}
+.scene.on .reveal>*:nth-child(4){transition-delay:.18s}.scene.on .reveal>*:nth-child(5){transition-delay:.24s}
+.cue{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:grid;justify-items:center;gap:6px;font-size:13px;color:var(--mut);border:0;background:none;padding:8px}
+.cue svg{animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(6px)}}
+.rail{position:fixed;right:clamp(14px,2.4vw,32px);top:50%;transform:translateY(-50%);display:grid;gap:6px;z-index:4}
+.rail button{width:28px;height:28px;border:0;background:none;display:grid;place-items:center;padding:0;position:relative}
+.rail button::before{content:"";width:6px;height:6px;border-radius:9px;background:var(--ink);opacity:.25;transition:height .5s var(--ease),opacity .4s}
+.rail button[aria-current=true]::before{height:22px;opacity:1}
+.rail button span{position:absolute;right:34px;white-space:nowrap;font-size:13px;background:var(--paper);padding:4px 10px;border-radius:99px;opacity:0;transform:translateX(6px);transition:.3s;pointer-events:none}
+.rail button:hover span,.rail button:focus-visible span{opacity:1;transform:none}
+.next{position:fixed;right:clamp(14px,2.4vw,32px);bottom:clamp(16px,3vh,32px);z-index:4;display:flex;align-items:center;gap:12px;border:0;background:none;padding:0;transition:opacity .4s,transform .5s var(--ease)}
+.next .lbl{font-size:14px;color:var(--mut);text-align:right;line-height:1.3}
+.next .lbl b{display:block;color:var(--ink);font-weight:500}
+.next .ring{width:58px;height:58px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;transition:transform .4s var(--ease)}
+.next:hover .ring{transform:translateY(3px)}
+.next.off{opacity:0;transform:translateY(20px);pointer-events:none}
+/* checkout */
+.co{height:auto;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:84px clamp(16px,5vw,64px) 48px}
+.sheet{width:min(1040px,100%);background:var(--paper);border-radius:28px;padding:clamp(22px,4vw,48px);box-shadow:0 30px 80px -40px rgba(60,30,70,.35);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.sheet h2{margin:0 0 6px;font:400 clamp(34px,4vw,52px)/1.05 var(--serif)}
+.sub{margin:0 0 20px;color:var(--mut)}
+.line{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.th{width:56px;height:56px;border-radius:14px;background:#f5eef3;display:grid;place-items:center;overflow:hidden}
+.th img{width:84%;height:84%;object-fit:contain}
+.ln b{display:block;font-weight:500}.ln small{color:var(--mut);font-size:14px}
+.empty{padding:18px;border-radius:16px;background:#f7f1f5;color:var(--mut);margin:0}
+.adds h3,.frm h3{font:500 15px/1.3 var(--sans);margin:22px 0 10px}
+.addl{display:flex;flex-wrap:wrap;gap:8px}
+.add{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 14px 4px 4px;min-height:44px;font-size:14px}
+.add img{width:34px;height:34px;object-fit:contain;border-radius:50%;background:#f5eef3}
+.add[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+.frm{display:grid;gap:12px;align-content:start}
+.frm h3{margin:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg.solo{grid-template-columns:1fr}
+.seg label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-height:48px;font-size:15px;cursor:pointer}
+.seg label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.fl{display:grid;gap:5px;font-size:14px;color:var(--mut)}
+.fl input,.fl textarea,.fl select{font-size:16px;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:#fff;width:100%}
+.fl textarea{min-height:64px;resize:vertical}
+.tot{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:12px}
+.tot b{font:400 34px/1 var(--serif)}
+.msg{min-height:1.4em;margin:0;font-size:14px;color:var(--hot)}
+.note{font-size:14px;color:var(--mut);margin:0}
+.done{display:grid;gap:12px;text-align:center;justify-items:center;padding:20px 0}
+.done code{font:400 48px/1 var(--serif);letter-spacing:.04em}
+.done p{margin:0;max-width:52ch}
+.copybox{white-space:pre-wrap;text-align:left;background:#f7f1f5;border-radius:14px;padding:14px;font-size:14px;width:min(460px,100%)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-size:14px;z-index:9;animation:drop .4s var(--ease)}
+/* owner */
+.owner{position:fixed;inset:0;z-index:8;background:rgba(42,33,48,.35);display:grid;place-items:center;padding:16px}
+.opan{background:var(--paper);border-radius:24px;width:min(1100px,100%);max-height:calc(100svh - 32px);overflow:auto;padding:clamp(18px,3vw,36px);display:grid;gap:18px}
+.ohd{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ohd h2{margin:0;font:400 36px/1 var(--serif)}
+.ogrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+.stat{background:#f7f1f5;border-radius:14px;padding:10px 14px;min-width:110px}
+.stat b{display:block;font:400 26px/1.1 var(--serif)}.stat span{font-size:13px;color:var(--mut)}
+.golive{background:#fbeef3;border-radius:14px;padding:12px 16px;font-size:14px}
+.golive ul{margin:6px 0 0;padding-left:18px}
+.solds{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+.solds label{display:flex;gap:6px;align-items:center;min-height:32px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-top:1px solid var(--line);vertical-align:top}
+td.num{text-align:right;white-space:nowrap}
+@media(max-width:900px){
+  .art{--s:min(86vw,50svh);top:8svh;margin-top:0}
+  .toast{bottom:auto;top:74px;max-width:calc(100vw - 32px);text-align:center}
+  .copy{left:20px;right:64px;top:auto;bottom:max(20px,3svh);width:auto;transform:none}
+  .cin{gap:8px}
+  .copy h2{font-size:clamp(34px,10vw,46px)}
+  .desc{font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .pr{font-size:32px}.cta{min-height:48px;padding:0 22px}
+  .next .lbl{display:none}.next .ring{width:46px;height:46px}
+  .rail{right:6px}.rail button span{display:none}
+  .cue{display:none}
+  .sheet{grid-template-columns:minmax(0,1fr)}
+  .co{padding-top:72px}
+}
+@media(max-height:640px) and (max-width:900px){.desc{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="mark" id="shopName">Squish Drop</span>
+  <div class="tr">
+    <button type="button" class="chip" id="ownerBtn" hidden>Orders</button>
+    <button type="button" class="chip" id="bagBtn" hidden>Bag <b id="bagN">0</b> · <span id="bagT">$0.00</span></button>
+  </div>
+</header>
+
+<main class="deck pre" id="deck" tabindex="-1">
+  <div id="scenes"></div>
+  <section class="scene co" id="checkout" aria-label="Checkout" data-tint="#f7eef3">
+    <div class="sheet">
+      <div class="bagcol" id="bagcol">
+        <h2>Your Finals Drop order</h2>
+        <p class="sub" id="coSub">Pre-order now, pay by Venmo, pick up on campus.</p>
+        <div id="lines"></div>
+        <div class="adds"><h3>Add to your order</h3><div class="addl" id="adds"></div></div>
+      </div>
+      <form class="frm" id="orderForm" novalidate>
+        <h3>How do you want it?</h3>
+        <div class="seg" id="seg">
+          <label for="fPickup"><input type="radio" name="fulfil" id="fPickup" value="pickup" checked> Pickup, free</label>
+          <label for="fDorm" id="dormOpt"><input type="radio" name="fulfil" id="fDorm" value="dorm"> Dorm drop-off, +$1</label>
+        </div>
+        <label class="fl" id="dormWrap" for="cDorm" hidden>Dorm and room<input id="cDorm" autocomplete="off" placeholder="e.g. West Hall 214"></label>
+        <label class="fl" for="cName">Your name<input id="cName" autocomplete="name"></label>
+        <label class="fl" for="cContact">Instagram or phone, so we can reach you<input id="cContact" autocomplete="tel"></label>
+        <label class="fl" for="cNotes">Notes (sticker style, colour wishes)<textarea id="cNotes"></textarea></label>
+        <div class="tot"><span id="totLbl">Total</span><b id="tot">$0.00</b></div>
+        <button type="submit" class="cta" id="submitBtn">Place pre-order</button>
+        <p class="msg" id="formMsg" role="status"></p>
+        <p class="note">You pay by Venmo after ordering. Your squish is reserved once it's paid.</p>
+      </form>
+      <div id="doneBox" hidden style="grid-column:1/-1"></div>
+    </div>
+  </section>
+</main>
+
+<nav class="rail" id="rail" aria-label="Products"></nav>
+<button type="button" class="next" id="nextBtn"><span class="lbl">Next<b id="nextName"></b></span><span class="ring"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></span></button>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<div class="owner" id="owner" hidden>
+  <div class="opan" role="dialog" aria-modal="true" aria-labelledby="ownerH">
+    <div class="ohd"><h2 id="ownerH">Your shop</h2><button type="button" class="cta alt" id="ownerClose">Close</button></div>
+    <div class="golive" id="golive"></div>
+    <div class="stats" id="ownerStats"></div>
+    <form id="settingsForm" class="frm">
+      <div class="ogrid">
+        <label class="fl" for="sName">Shop name<input id="sName"></label>
+        <label class="fl" for="sVenmo">Venmo handle (without @)<input id="sVenmo" placeholder="your-venmo"></label>
+        <label class="fl" for="sSpot">Pickup spot<input id="sSpot" placeholder="e.g. Library steps"></label>
+        <label class="fl" for="sTime">Pickup day and time<input id="sTime" placeholder="e.g. Fri 3 to 5 pm"></label>
+        <label class="fl" for="sDeadline">Orders close<input id="sDeadline" placeholder="e.g. Fri, Dec 12"></label>
+        <label class="fl" for="sDelivery">Dorm drop-off<select id="sDelivery"><option value="on">Offer it (+$1)</option><option value="off">Pickup only</option></select></label>
+        <label class="fl" for="sOpen">Orders<select id="sOpen"><option value="open">Open</option><option value="closed">Closed</option></select></label>
+      </div>
+      <div><p class="note">Mark sold out</p><div class="solds" id="soldList"></div></div>
+      <div><button type="submit" class="cta">Save settings</button> <span class="note" id="settingsMsg"></span></div>
+    </form>
+    <div class="scroll"><table><thead><tr><th>Code</th><th>Placed</th><th>Name</th><th>Contact</th><th>Items</th><th>How</th><th>Total</th><th>Status</th></tr></thead><tbody id="ordersBody"></tbody></table></div>
+  </div>
+</div>
+
+<script>
+{
+// ===== PUBLIC SITE SETTINGS: edit these lines to change what customers see =====
+// venmo: your Venmo handle without @. instagram: your shop Instagram without @. phone: digits only, for "Text it".
+const SITE={name:"Squish Drop",venmo:"",instagram:"",phone:"",spot:"",time:"",deadline:"",delivery:"on",open:"open",soldOut:[]};
+const DEFAULTS=Object.assign({},SITE);
+// Real stock from the first $28 order: 50 mini mochis, 8 stress balls, 4 big mochis, 1 watermelon, 1 crystal strawberry, 200 stickers.
+const STOCK={m:50,b:8,big:4,wm:1,sb:1,stk:200};
+const STOCK_LABELS={m:"Mini mochis",b:"Stress balls",big:"Big mochis",wm:"Watermelon",sb:"Crystal strawberry",stk:"Stickers"};
+const ph=n=>"photos/"+n;
+const PRODUCTS=[
+ {id:"big",name:"Big Squishy <i>Mochi</i>",plain:"Big Squishy Mochi",price:4,tag:"Only 4 made",tint:"#f6e4ec",
+  desc:"Palm-size, round and very slow to bounce back. The most satisfying squeeze in the drop.",inc:"Pink or cloud white, random",use:{big:1},thumb:"cut-big-mochi.webp",
+  art:'<img class="one" src="'+ph("cut-big-mochi.webp")+'" alt="A big round pink squishy mochi">'},
+ {id:"pack",name:"Finals Survival <i>Pack</i>",plain:"Finals Survival Pack",price:10,tag:"Best seller",tint:"#e2ecf6",
+  desc:"Everything you need for finals week, tied up in a gift bag with a handwritten good-luck note.",inc:"4 mini mochis · 1 stress ball · 3 stickers · note · gift bag",use:{m:4,b:1,stk:3},thumb:"cut-stress-ball.webp",
+  art:'<img class="pk1" src="'+ph("cut-stress-ball.webp")+'" alt="An orange stress ball"><img class="pk2" src="'+ph("cut-mini-mochis.webp")+'" alt="A row of mini mochi animal squishies">'},
+ {id:"sb",name:"Crystal <i>Strawberry</i>",plain:"Crystal Strawberry",price:6,tag:"Only 1 left",hot:1,tint:"#f3e3ef",
+  desc:"A clear, glittery pink strawberry filled with tiny beads. The rarest squish in the drop.",inc:"One of one",use:{sb:1},thumb:"cut-crystal-strawberry.webp",
+  art:'<img class="one" src="'+ph("cut-crystal-strawberry.webp")+'" alt="A clear glittery pink strawberry squishy">'},
+ {id:"wm",name:"Watermelon <i>Slice</i>",plain:"Watermelon Squishy",price:4,tag:"Only 1 left",hot:1,tint:"#f7e7e4",
+  desc:"A pink and green watermelon slice, about 7 cm. First to order gets it.",inc:"One of one",use:{wm:1},thumb:"cut-watermelon.webp",
+  art:'<img class="one" src="'+ph("cut-watermelon.webp")+'" alt="A watermelon slice squishy">'},
+ {id:"set",name:"Squish <i>Set</i>",plain:"Squish Set",price:5,tag:"Desk buddy",tint:"#ebe7f6",
+  desc:"A little desk crew for long study sessions. Squeeze, stack, repeat.",inc:"3 mini mochis · 1 stress ball · 1 sticker · gift bag",use:{m:3,b:1,stk:1},thumb:"cut-mini-mochis.webp",
+  art:'<img class="st1" src="'+ph("cut-stress-ball.webp")+'" alt=""><img class="st2" src="'+ph("cut-mini-mochis.webp")+'" alt="Mini mochi animal squishies with a stress ball">'},
+ {id:"mystery",name:"Mystery <i>Bag</i>",plain:"Mystery Bag",price:3,tag:"Sealed surprise",tint:"#e4edf5",
+  desc:"Sealed and random. Frogs, fish, bunnies, fruit, who knows. Every bag is worth its price.",inc:"3 surprise mini mochis · 2 stickers · sealed bag",use:{m:3,stk:2},thumb:"cut-mini-mochis.webp",
+  art:'<img class="my1" src="'+ph("cut-mini-mochis.webp")+'" alt="Blurred mini mochis, the contents are a surprise"><span class="q" aria-hidden="true">?</span>'},
+ {id:"stickers",plain:"Sticker Trio",price:1,addon:1,use:{stk:3},thumb:"cat-stickers.jpg"}
+];
+const SCENES=PRODUCTS.filter(p=>!p.addon);
+const DELIVERY_FEE=1;
+let S=Object.assign({},DEFAULTS),cart={},SOLD=[],db=null,user=null,uid=null,isOwner=false,canWrite=true,ORDERS=[];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>"$"+(Math.round(n*100)/100).toFixed(2);
+const P=id=>PRODUCTS.find(p=>p.id===id);
+const count=()=>Object.values(cart).reduce((a,b)=>a+b,0);
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+
+// ===== stock =====
+function fits(trial){const need={};PRODUCTS.forEach(p=>Object.entries(p.use).forEach(([k,v])=>need[k]=(need[k]||0)+(trial[p.id]||0)*v));return Object.keys(need).every(k=>need[k]<=STOCK[k]);}
+let toastT;
+function toast(t){const el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2400);}
+function setQty(id,q){
+  q=Math.max(0,Math.min(20,q));
+  if(q>(cart[id]||0)){
+    if(SOLD.includes(id)){toast("Sorry, that one is sold out.");return false;}
+    if(S.open!=="open"){toast("Pre-orders are closed for this drop.");return false;}
+    if(!fits(Object.assign({},cart,{[id]:q}))){toast("That's all we have in stock.");return false;}
+  }
+  if(q)cart[id]=q;else delete cart[id];
+  renderAll();return true;
+}
+function totals(){const sub=PRODUCTS.reduce((a,p)=>a+(cart[p.id]||0)*p.price,0);const dorm=S.delivery!=="off"&&$("#fDorm").checked;return{sub,dorm,total:sub+(dorm&&sub?DELIVERY_FEE:0)};}
+
+// ===== scenes =====
+$("#scenes").innerHTML=SCENES.map((p,i)=>
+ '<section class="scene" id="p-'+p.id+'" data-tint="'+p.tint+'" aria-label="'+esc(p.plain)+'">'+
+ '<div class="art" data-sq="'+p.id+'" role="img" aria-label="'+esc(p.plain)+'"><div class="sq">'+p.art+'</div></div>'+
+ '<div class="copy"><div class="cin reveal">'+
+ '<p class="kick"><span>'+(i===0?'Finals Drop · <span id="deadline">pre-orders open</span>':'Finals Drop')+'</span><span class="'+(p.hot?"left":"")+'">'+p.tag+'</span></p>'+
+ '<h2>'+p.name+'</h2><p class="desc">'+p.desc+'</p><p class="inc">'+p.inc+'</p>'+
+ '<div class="buy"><span class="pr">$'+p.price+'</span><span class="ctl" data-ctl="'+p.id+'"></span></div>'+
+ '</div></div>'+
+ (i===0?'<button type="button" class="cue" id="cue">Scroll to see the drop<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>':'')+
+ '</section>').join("");
+
+const deck=$("#deck");
+const ALL=[...document.querySelectorAll(".scene")];
+const LAST=ALL.length-1;
+const NAMES=[...SCENES.map(p=>p.plain),"Checkout"];
+ALL.forEach(s=>{s._art=s.querySelector(".art");s._copy=s.querySelector(".copy");s._tint=hex(s.dataset.tint);});
+$("#rail").innerHTML=NAMES.map((n,i)=>'<button type="button" data-go="'+i+'" aria-label="'+esc(n)+'"><span>'+esc(n)+'</span></button>').join("");
+function go(i){i=Math.max(0,Math.min(LAST,i));deck.scrollTo({top:ALL[i].offsetTop,behavior:RM?"auto":"smooth"});}
+let active=-1,ticking=false;
+function frame(){
+  ticking=false;const st=deck.scrollTop,H=deck.clientHeight||1;
+  ALL.forEach(s=>{
+    if(!s._art)return;
+    const p=(s.offsetTop-st)/H;if(Math.abs(p)>1.3)return;
+    const q=Math.max(-1,Math.min(1,p)),a=Math.abs(q);
+    if(RM){s._art.style.opacity=1-a;s._copy.style.opacity=1-a;return;}
+    s._art.style.transform="translate3d(0,"+(q*-34).toFixed(2)+"vh,0) scale("+(1-a*.38).toFixed(3)+") rotate("+(q*-16).toFixed(2)+"deg)";
+    s._art.style.opacity=(1-a*.9).toFixed(3);
+    s._copy.style.translate="0 "+(q*16).toFixed(2)+"vh";
+    s._copy.style.opacity=Math.max(0,1-a*1.9).toFixed(3);
+  });
+  // blend the background tint between neighbouring scenes
+  let i=0;while(i<LAST&&ALL[i+1].offsetTop<=st)i++;
+  const nx=ALL[Math.min(i+1,LAST)],t=Math.max(0,Math.min(1,(st-ALL[i].offsetTop)/H));
+  const e=t*t*(3-2*t),c=ALL[i]._tint.map((v,k)=>Math.round(v+(nx._tint[k]-v)*e));
+  document.body.style.background="rgb("+c.join(",")+")";
+  const cur=st>=ALL[LAST].offsetTop-H*.4?LAST:Math.max(0,Math.min(LAST,Math.round(st/H)));
+  if(cur!==active){active=cur;
+    ALL.forEach((s,k)=>s.classList.toggle("on",k===cur));
+    document.querySelectorAll("#rail button").forEach((b,k)=>b.setAttribute("aria-current",String(k===cur)));
+    const last=cur>=LAST;$("#nextBtn").classList.toggle("off",last);$("#rail").classList.toggle("off",last&&innerWidth<=900);
+    $("#nextName").textContent=last?"":NAMES[cur+1];$("#nextBtn").setAttribute("aria-label",last?"Next":"Next: "+NAMES[cur+1]);
+  }
+}
+const kick=()=>{if(!ticking){ticking=true;requestAnimationFrame(frame);}};
+deck.addEventListener("scroll",kick,{passive:true});addEventListener("resize",kick);
+$("#nextBtn").onclick=()=>go(active+1);
+$("#rail").onclick=e=>{const b=e.target.closest("[data-go]");if(b)go(+b.dataset.go);};
+$("#cue").onclick=()=>go(1);
+$("#bagBtn").onclick=()=>go(LAST);
+addEventListener("keydown",e=>{
+  if(e.target.closest("input,textarea,select,button,.owner")||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(["ArrowDown","PageDown"," "].includes(e.key)&&active<LAST){e.preventDefault();go(active+1);}
+  else if(["ArrowUp","PageUp"].includes(e.key)&&active>0&&deck.scrollTop<=ALL[LAST].offsetTop+4){e.preventDefault();go(active-1);}
+});
+document.querySelectorAll("[data-sq]").forEach(a=>a.addEventListener("click",()=>{const s=a.firstElementChild;s.classList.remove("go");void s.offsetWidth;s.classList.add("go");}));
+
+// ===== buying =====
+function ctlHTML(p){
+  const q=cart[p.id]||0;
+  if(SOLD.includes(p.id))return '<button type="button" class="cta" aria-disabled="true">Sold out</button>';
+  if(S.open!=="open")return '<button type="button" class="cta" aria-disabled="true">Pre-orders closed</button>';
+  if(!q)return '<button type="button" class="cta" data-add="'+p.id+'">Pre-order</button>';
+  return '<span class="step"><button type="button" data-dec="'+p.id+'" aria-label="One less">−</button><span>'+q+'</span><button type="button" data-inc="'+p.id+'" aria-label="One more">+</button></span>'+
+   '<button type="button" class="cta" data-checkout="1">Checkout · '+money(totals().total)+'</button>';
+}
+function renderAll(){
+  document.querySelectorAll("[data-ctl]").forEach(el=>el.innerHTML=ctlHTML(P(el.dataset.ctl)));
+  const n=count(),t=totals();
+  $("#bagBtn").hidden=!n;$("#bagN").textContent=n;$("#bagT").textContent=money(t.total);
+  const inBag=PRODUCTS.filter(p=>cart[p.id]);
+  $("#lines").innerHTML=inBag.length?inBag.map(p=>'<div class="line"><span class="th"><img src="'+ph(p.thumb)+'" alt=""></span><span class="ln"><b>'+esc(p.plain)+'</b><small>'+money(p.price)+' each</small></span>'+
+    '<span class="step"><button type="button" data-dec="'+p.id+'" aria-label="One less '+esc(p.plain)+'">−</button><span>'+cart[p.id]+'</span><button type="button" data-inc="'+p.id+'" aria-label="One more '+esc(p.plain)+'">+</button></span></div>').join("")
+    :'<p class="empty">Your bag is empty. Tap Pre-order on anything you like, or add something below.</p>';
+  $("#adds").innerHTML=PRODUCTS.filter(p=>!cart[p.id]).map(p=>'<button type="button" class="add" data-add="'+p.id+'"'+(SOLD.includes(p.id)||S.open!=="open"?' aria-disabled="true"':'')+'><img src="'+ph(p.thumb)+'" alt="">'+esc(p.plain)+' · '+money(p.price)+(SOLD.includes(p.id)?' · sold out':'')+'</button>').join("");
+  const dOn=S.delivery!=="off";$("#dormOpt").hidden=!dOn;if(!dOn)$("#fPickup").checked=true;
+  $("#seg").classList.toggle("solo",!dOn);
+  $("#dormWrap").hidden=!(dOn&&$("#fDorm").checked);
+  $("#tot").textContent=money(t.total);$("#totLbl").textContent=t.dorm&&t.sub?"Total with drop-off":"Total";
+  $("#submitBtn").textContent=n?"Place pre-order · "+money(t.total):"Place pre-order";
+  $("#submitBtn").setAttribute("aria-disabled",String(!n||S.open!=="open"));
+}
+document.addEventListener("click",e=>{
+  const a=e.target.closest("[data-add],[data-inc],[data-dec],[data-checkout]");if(!a||a.getAttribute("aria-disabled")==="true")return;
+  if(a.dataset.add){const id=a.dataset.add;if(setQty(id,1)&&!a.closest(".adds"))toast(P(id).plain+" is in your bag.");}
+  else if(a.dataset.inc)setQty(a.dataset.inc,(cart[a.dataset.inc]||0)+1);
+  else if(a.dataset.dec)setQty(a.dataset.dec,(cart[a.dataset.dec]||0)-1);
+  else go(LAST);
+});
+document.querySelectorAll("input[name=fulfil]").forEach(r=>r.onchange=renderAll);
+
+function applySettings(){
+  SOLD=Array.isArray(S.soldOut)?S.soldOut:[];
+  const nm=S.name||DEFAULTS.name;$("#shopName").textContent=nm;document.title=nm;
+  $("#deadline").textContent=S.open!=="open"?"pre-orders closed":S.deadline?"orders close "+S.deadline:"pre-orders open";
+  const pk=[S.spot,S.time].filter(Boolean).join(", ");
+  $("#coSub").textContent="Pre-order now, pay by Venmo, "+(pk?"pick up at "+pk+".":"pick up on campus.");
+  renderAll();
+}
+
+// ===== order =====
+function code(){const a="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let s="SQ-";for(let i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)];return s;}
+function summaryText(o){return (S.name||DEFAULTS.name)+" order "+o.code+"\n"+o.items.map(i=>i.qty+" x "+i.name).join("\n")+"\n"+(o.how==="dorm"?"Dorm drop-off: "+o.dorm:"Pickup")+"\nTotal: "+money(o.total)+"\nName: "+o.name+" ("+o.contact+")"+(o.notes?"\nNotes: "+o.notes:"");}
+$("#orderForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!count()){$("#formMsg").textContent="Your bag is empty. Add a squishy first.";return;}
+  if(S.open!=="open"){$("#formMsg").textContent="Pre-orders are closed for this drop.";return;}
+  const name=$("#cName").value.trim(),contact=$("#cContact").value.trim(),t=totals(),dormTxt=$("#cDorm").value.trim();
+  if(!name||!contact){$("#formMsg").textContent="Add your name and an Instagram handle or phone so we can reach you.";return;}
+  if(t.dorm&&!dormTxt){$("#formMsg").textContent="Add your dorm and room, or switch to pickup.";return;}
+  const o={code:code(),createdAt:new Date().toISOString(),name:name.slice(0,80),contact:contact.slice(0,80),
+    items:PRODUCTS.filter(p=>cart[p.id]).map(p=>({id:p.id,name:p.plain,qty:cart[p.id],price:p.price})),
+    how:t.dorm?"dorm":"pickup",dorm:t.dorm?dormTxt.slice(0,80):"",notes:$("#cNotes").value.trim().slice(0,300),total:t.total,status:"new"};
+  let saved=false;
+  if(db&&uid&&canWrite){
+    $("#formMsg").textContent="Placing your order…";
+    try{const ref=db.doc("orders/"+uid);const snap=await ref.get();
+      const prev=snap.exists&&Array.isArray(snap.data().orders)?snap.data().orders.slice():[];
+      prev.push(o);await ref.set({orders:prev,updatedAt:o.createdAt});saved=true;
+    }catch(err){if(err&&err.code==="invalid_argument")canWrite=false;}
+  }
+  $("#formMsg").textContent="";showDone(o,saved);
+});
+function showDone(o,saved){
+  const v=S.venmo?'<b>@'+esc(S.venmo)+'</b>':'the Venmo handle we send you';
+  const pk=[S.spot,S.time].filter(Boolean).join(", ");
+  const box=$("#doneBox");
+  box.innerHTML='<div class="done"><span class="note">'+(saved?"Order received. ":"")+'Your order code</span><code>'+esc(o.code)+'</code>'+
+   '<p>Send <b>'+money(o.total)+'</b> on Venmo to '+v+' with <b>'+esc(o.code)+'</b> in the note. Your squish is reserved once it\'s paid.</p>'+
+   (saved?'':'<p>To finish, send this order message to the shop'+(S.instagram||S.phone?'':' by DM or text')+':</p><div class="copybox" id="copyText"></div><button type="button" class="cta alt" id="copyBtn">Copy order message</button>'+(S.phone?' <a class="cta alt" id="smsBtn" href="sms:'+esc(S.phone)+'?&body='+encodeURIComponent(summaryText(o))+'">Text it to us</a>':'')+(S.instagram?' <a class="cta alt" target="_blank" rel="noopener" href="https://ig.me/m/'+esc(S.instagram)+'">DM us on Instagram</a>':''))+
+   '<p class="note">'+(pk?'Pickup: '+esc(pk)+'.':'We\'ll message you pickup details before the drop.')+'</p>'+
+   '<button type="button" class="cta alt" id="againBtn">Start a new order</button></div>';
+  if(!saved){$("#copyText").textContent=summaryText(o);
+    $("#copyBtn").onclick=()=>{const sel=()=>{const r=document.createRange();r.selectNodeContents($("#copyText"));const s=getSelection();s.removeAllRanges();s.addRange(r);};
+      try{navigator.clipboard.writeText(summaryText(o)).then(()=>{$("#copyBtn").textContent="Copied";},sel);}catch(_){sel();}};}
+  cart={};renderAll();
+  $("#bagcol").hidden=true;$("#orderForm").hidden=true;box.hidden=false;
+  $("#againBtn").onclick=()=>{box.hidden=true;$("#bagcol").hidden=false;$("#orderForm").hidden=false;go(0);};
+}
+
+// ===== owner tools =====
+function fillOwner(){
+  $("#ownerBtn").hidden=false;
+  $("#sName").value=S.name||"";$("#sVenmo").value=S.venmo||"";$("#sSpot").value=S.spot||"";$("#sTime").value=S.time||"";$("#sDeadline").value=S.deadline||"";
+  $("#sDelivery").value=S.delivery||"on";$("#sOpen").value=S.open||"open";
+  $("#soldList").innerHTML=PRODUCTS.map(p=>'<label for="so-'+p.id+'"><input type="checkbox" id="so-'+p.id+'" value="'+p.id+'"'+(SOLD.includes(p.id)?" checked":"")+'> '+esc(p.plain)+'</label>').join("");
+  const todo=[];if(!S.venmo)todo.push("Add your Venmo handle.");if(!S.spot)todo.push("Add a pickup spot.");if(!S.time)todo.push("Add a pickup day and time.");if(!S.deadline)todo.push("Set when orders close.");
+  todo.push("Check your school's rules on student sales.");
+  todo.push("Share this page from the Share menu with access that lets customers interact, so their orders save here.");
+  $("#golive").innerHTML='<b>Before you share this page</b><ul>'+todo.map(t=>"<li>"+esc(t)+"</li>").join("")+"</ul>";
+}
+$("#ownerBtn").onclick=()=>{fillOwner();$("#owner").hidden=false;$("#ownerClose").focus();};
+$("#ownerClose").onclick=()=>{$("#owner").hidden=true;};
+$("#owner").addEventListener("keydown",e=>{if(e.key==="Escape")$("#owner").hidden=true;});
+$("#settingsForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!db)return;
+  const n={name:$("#sName").value.trim().slice(0,40)||DEFAULTS.name,venmo:$("#sVenmo").value.trim().replace(/^@/,"").slice(0,40),spot:$("#sSpot").value.trim().slice(0,80),
+    time:$("#sTime").value.trim().slice(0,60),deadline:$("#sDeadline").value.trim().slice(0,40),delivery:$("#sDelivery").value,open:$("#sOpen").value,
+    soldOut:[...document.querySelectorAll("#soldList input:checked")].map(i=>i.value)};
+  $("#settingsMsg").textContent="Saving…";
+  try{await db.doc("settings/shop").set(n);$("#settingsMsg").textContent="Saved. Customers see the new details now.";}catch(_){$("#settingsMsg").textContent="Couldn't save. Try again in a moment.";}
+});
+function renderOrders(){
+  const all=[];ORDERS.forEach(d=>(d.data.orders||[]).forEach((o,i)=>all.push({doc:d.id,i,o})));
+  all.sort((a,b)=>String(b.o.createdAt).localeCompare(String(a.o.createdAt)));
+  let units={},rev=0,paid=0;
+  all.forEach(({o})=>{if(o.status==="cancelled")return;rev+=+o.total||0;if(o.status!=="new")paid+=+o.total||0;
+    (o.items||[]).forEach(it=>{const p=P(it.id);if(p)Object.entries(p.use).forEach(([k,v])=>units[k]=(units[k]||0)+v*(+it.qty||0));});});
+  $("#ownerStats").innerHTML=[["Orders",all.filter(x=>x.o.status!=="cancelled").length],["Ordered",money(rev)],["Paid",money(paid)],
+    ...Object.keys(STOCK).map(k=>[STOCK_LABELS[k]+" left",Math.max(0,STOCK[k]-(units[k]||0))])].map(([l,v])=>'<div class="stat"><b>'+esc(v)+'</b><span>'+esc(l)+'</span></div>').join("");
+  if(!all.length){$("#ordersBody").innerHTML='<tr><td colspan="8" class="note">No orders yet. They show up here as soon as customers place them.</td></tr>';return;}
+  $("#ordersBody").innerHTML=all.map(({doc,i,o})=>'<tr><td><b>'+esc(o.code)+'</b></td><td>'+esc(new Date(o.createdAt).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))+'</td><td>'+esc(o.name)+'</td><td>'+esc(o.contact)+'</td><td>'+
+    (o.items||[]).map(it=>esc(it.qty)+"× "+esc(it.name)).join("<br>")+(o.notes?'<br><span class="note">'+esc(o.notes)+'</span>':'')+'</td><td>'+(o.how==="dorm"?"Dorm: "+esc(o.dorm):"Pickup")+'</td><td class="num">'+money(+o.total||0)+'</td><td>'+
+    '<select aria-label="Status for '+esc(o.code)+'" data-doc="'+esc(doc)+'" data-i="'+i+'">'+["new","paid","packed","picked up","cancelled"].map(s=>'<option'+(o.status===s?" selected":"")+'>'+s+'</option>').join("")+'</select></td></tr>').join("");
+  document.querySelectorAll("select[data-doc]").forEach(sel=>sel.onchange=async()=>{
+    const d=ORDERS.find(x=>x.id===sel.dataset.doc);if(!d)return;
+    const list=JSON.parse(JSON.stringify(d.data.orders));list[+sel.dataset.i].status=sel.value;
+    try{await db.doc("orders/"+d.id).update({orders:list});}catch(_){sel.value=d.data.orders[+sel.dataset.i].status;}
+  });
+}
+
+// ===== boot =====
+applySettings();
+deck.scrollTop=location.hash==="#checkout"?ALL[LAST].offsetTop:0;deck.classList.remove("pre");frame();
+(async()=>{
+  if(!window.claude||!claude.use)return;
+  try{
+    [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
+    if(user){uid=await user.id();isOwner=(await user.isOwner())??false;const w=await user.can("data.write");if(w===false)canWrite=false;}
+    if(isOwner)fillOwner();
+    if(!db)return;
+    db.doc("settings/shop").onSnapshot(s=>{if(s.exists){S=Object.assign({},DEFAULTS,s.data());applySettings();if(isOwner&&$("#owner").hidden)fillOwner();}},()=>{});
+    if(isOwner)db.collection("orders").onSnapshot(q=>{ORDERS=q.docs.filter(d=>d.exists).map(d=>({id:d.id,data:d.data()}));renderOrders();},()=>{});
+  }catch(_){}
+})();
+}
+</script>
+</body>
+</html>
