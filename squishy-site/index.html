@@ -1,0 +1,334 @@
+<title>Squishy Selling Playbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
+<style>
+/* Layout: one column "shop counter" — a sticky tab rail, then each tab is a stack of soft panels. */
+:root{
+  --bg:#fbf8fc; --surface:#ffffff; --sunk:#f3edf6; --fg:#2b2233; --muted:#6c6074; --line:#e6dcec;
+  --mochi:#e2557f; --mochi-soft:#fde3ec; --matcha:#4f8a4b; --matcha-soft:#e3f1df; --honey:#b7791f; --honey-soft:#fbf0d9;
+  --bad:#c2410c; --bad-soft:#fde8dc;
+  --display:"Fredoka","Trebuchet MS",system-ui,sans-serif;
+  --body:"Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:16px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#18131c; --surface:#221b28; --sunk:#2b2232; --fg:#f1eaf4; --muted:#b3a6bb; --line:#3a2f42;
+  --mochi:#f47fa2; --mochi-soft:#4a2433; --matcha:#8cc987; --matcha-soft:#22351f; --honey:#e8b765; --honey-soft:#3d2f16;
+  --bad:#fb9a6c; --bad-soft:#40251a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#18131c; --surface:#221b28; --sunk:#2b2232; --fg:#f1eaf4; --muted:#b3a6bb; --line:#3a2f42;
+  --mochi:#f47fa2; --mochi-soft:#4a2433; --matcha:#8cc987; --matcha-soft:#22351f; --honey:#e8b765; --honey-soft:#3d2f16;
+  --bad:#fb9a6c; --bad-soft:#40251a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.55}
+.wrap{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(2rem,5vw,2.9rem)}
+h2{font-size:1.6rem}
+h3{font-size:1.15rem}
+p{margin:0}
+a{color:var(--mochi)}
+.muted{color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+header.top{padding-block:40px 20px;display:grid;gap:12px}
+.eyebrow{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.lede{max-width:62ch;font-size:1.08rem;color:var(--muted)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line);margin-bottom:28px}
+.tabrow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
+.tabrow button{flex:0 0 auto;font:600 .92rem var(--body);color:var(--muted);background:transparent;border:1px solid transparent;border-radius:999px;padding:8px 14px;cursor:pointer}
+.tabrow button:hover{background:var(--sunk);color:var(--fg)}
+.tabrow button[aria-selected="true"]{background:var(--mochi);color:#fff}
+.tabrow button:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--mochi);outline-offset:2px}
+section.view{display:grid;gap:22px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px;display:grid;gap:14px;min-width:0}
+.pick{background:var(--mochi-soft);border-color:transparent}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.pickcard{display:grid;gap:8px;background:var(--surface);border-radius:12px;padding:18px;min-width:0}
+.rank{font-family:var(--display);font-size:.85rem;color:var(--mochi);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+ul.clean{margin:0;padding-left:1.1em;display:grid;gap:6px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:.95rem}
+th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+thead th{background:var(--sunk);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+tbody tr:last-child td{border-bottom:0}
+tbody tr.top1 td{background:var(--matcha-soft)}
+td.model{font-weight:700}
+td.model button{all:unset;cursor:pointer;color:var(--fg);border-bottom:1px dashed var(--muted)}
+.dots{display:inline-flex;gap:3px;vertical-align:middle}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--mochi)}
+.total{font-family:var(--display);font-weight:600;font-size:1.1rem}
+.pill{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 9px;border-radius:999px}
+.pill.good{background:var(--matcha-soft);color:var(--matcha)}
+.pill.mid{background:var(--honey-soft);color:var(--honey)}
+.pill.low{background:var(--bad-soft);color:var(--bad)}
+.weights{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.weights label{display:grid;gap:4px;font-weight:600;font-size:.92rem}
+.weights output{color:var(--muted);font-weight:400}
+input[type=range]{accent-color:var(--mochi);width:100%}
+.assume{background:var(--honey-soft);border-color:transparent}
+.assume dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;margin:0}
+.assume dt{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--honey);font-weight:700}
+.assume dd{margin:0;font-weight:600}
+.goalin{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.goalin input{width:6.5em;font:600 1rem var(--body);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--sunk);border-radius:12px;padding:14px;display:grid;gap:2px}
+.stat b{font-family:var(--display);font-size:1.55rem;font-weight:600}
+.stat span{font-size:.85rem;color:var(--muted)}
+.recipe{display:grid;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.recipe div{display:flex;justify-content:space-between;gap:12px;padding:9px 14px;border-bottom:1px solid var(--line)}
+.recipe div:last-child{border-bottom:0;background:var(--matcha-soft);font-weight:700}
+.recipe .price{background:var(--sunk);font-weight:700}
+.scorebar{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.scorebar div{background:var(--sunk);border-radius:12px;padding:12px;display:grid;gap:6px}
+.scorebar small{color:var(--muted);font-size:.85rem}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.cols > div{display:grid;gap:8px;align-content:start;min-width:0}
+sup a{text-decoration:none;font-weight:700;font-size:.75em}
+ol.sources{margin:0;padding-left:1.4em;display:grid;gap:10px}
+ol.sources li{padding-left:4px}
+ol.sources a{word-break:break-word}
+.note{font-size:.88rem;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){section.view{animation:rise .25s ease-out}@keyframes rise{from{transform:translateY(6px)}to{transform:none}}}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <span class="eyebrow">Campus squishy shop · business model comparison</span>
+  <h1>Which way should you sell your squishies?</h1>
+  <p class="lede">Five ways to sell mini mochis and stress balls on campus, scored against your goals and priced with your real costs. Start with <strong>pre-order drops</strong>, and make your first drop a <strong>finals care pack</strong> this week.</p>
+</header>
+
+<nav class="tabs" aria-label="Sections">
+  <div class="tabrow" role="tablist" id="tabrow"></div>
+</nav>
+
+<main id="views">
+
+<!-- OVERVIEW -->
+<section class="view" id="v-overview" data-tab="overview" data-label="Recommendation">
+  <div class="panel pick">
+    <h2>The recommendation</h2>
+    <div class="grid2">
+      <div class="pickcard">
+        <span class="rank">Pick #1 · main model</span>
+        <h3>Pre-order drops</h3>
+        <p>Post a small menu, take orders and payment for a few days, then buy and pack only what sold. It is the only model where you never hold stock nobody asked for, which makes it the cleanest way to test demand before buying more<sup><a href="#sources">10</a></sup><sup><a href="#sources">11</a></sup>. A $5 squish set earns about <b class="num">$4.09</b> each.</p>
+      </div>
+      <div class="pickcard">
+        <span class="rank">Pick #2 · seasonal boost</span>
+        <h3>Finals care packs</h3>
+        <p>Care packs are a proven campus format: colleges, rec centers and student groups already sell them every finals season<sup><a href="#sources">5</a></sup><sup><a href="#sources">6</a></sup><sup><a href="#sources">7</a></sup>. Sold as a pre-order, a $10 pack earns about <b class="num">$8.37</b>, the highest profit per sale of any model. Finals are about two weeks out, so this is the right first drop.</p>
+      </div>
+    </div>
+    <p><strong>Why not the others first?</strong> A pop-up table needs a permit at many schools and eats hours<sup><a href="#sources">12</a></sup><sup><a href="#sources">13</a></sup>. Mystery bags are a good way to clear leftover stock once you have some. Bulk orders for student orgs pay well per order but take outreach, so they work best once you have photos and a few happy buyers to point to.</p>
+  </div>
+
+  <div class="panel assume">
+    <h2>Your goals (assumed)</h2>
+    <p>Your goals line was left blank, so the scores use these defaults. Change the monthly target below to see how many sales each model needs, and move the sliders to reweight the scores.</p>
+    <dl>
+      <div><dt>Monthly profit</dt><dd>$150 / month</dd></div>
+      <div><dt>Time</dt><dd>Under 5 hours / week</dd></div>
+      <div><dt>Stock risk</dt><dd>Low leftover stock</dd></div>
+      <div><dt>Approach</dt><dd>Test demand before buying more</dd></div>
+    </dl>
+  </div>
+
+  <div class="panel">
+    <h2>Comparison</h2>
+    <div class="weights" id="weights"></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Model</th><th>Profit</th><th>Time</th><th>Risk</th><th>Startup cost</th><th>Profit / sale</th><th>Sales for goal</th><th>Score</th></tr></thead>
+        <tbody id="cmp"></tbody>
+      </table>
+    </div>
+    <div class="goalin">
+      <label for="goal"><strong>Monthly profit goal $</strong></label>
+      <input id="goal" type="number" min="10" step="10" value="150">
+      <span class="note">More dots is better in every column (fewer hours, less risk, cheaper to start). Scores run 1 to 5.</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>What the research says</h2>
+    <div class="cols">
+      <div>
+        <h3>What sells</h3>
+        <ul class="clean">
+          <li>Squishy fidgets, plushies and small "collectible" items are top sellers in college stores right now<sup><a href="#sources">2</a></sup>.</li>
+          <li>Demand can spike: one shop near UW–Madison sold 800 tiny NeeDoh squishies in about a day<sup><a href="#sources">1</a></sup>.</li>
+          <li>Small rotating lots and "one-hit wonders" create urgency<sup><a href="#sources">2</a></sup><sup><a href="#sources">11</a></sup>.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Typical prices</h3>
+        <ul class="clean">
+          <li>Mini squishies retail for $2.99 to $4.99; sensory balls $4.99 to $7.99<sup><a href="#sources">3</a></sup>.</li>
+          <li>Online bulk packs of mini mochis run about $0.24 to $0.44 each, so students can price-check you<sup><a href="#sources">4</a></sup>.</li>
+          <li>Custom logo stress balls cost about $3.30+ each with a 150 minimum<sup><a href="#sources">14</a></sup>.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Common mistakes</h3>
+        <ul class="clean">
+          <li>Over-ordering before you know what sells<sup><a href="#sources">3</a></sup>.</li>
+          <li>Mystery bags that hide the odds or are priced against the best item<sup><a href="#sources">8</a></sup><sup><a href="#sources">9</a></sup>.</li>
+          <li>Pre-orders with no delivery date; the FTC expects shipping within 30 days if none is stated<sup><a href="#sources">10</a></sup>.</li>
+          <li>Selling on campus without checking vending rules<sup><a href="#sources">12</a></sup><sup><a href="#sources">13</a></sup>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Your first two weeks</h2>
+    <ul class="clean">
+      <li><strong>Today:</strong> check your school's student sales policy, then post a finals care pack pre-order ($10) with a firm pickup date before finals.</li>
+      <li><strong>Days 1 to 5:</strong> take orders and payment (Venmo or a simple form). Use the $28 stock you already have first.</li>
+      <li><strong>Day 6:</strong> close orders, buy only the extra units the orders need, pack, and hand off at one pickup spot.</li>
+      <li><strong>After finals:</strong> look at what sold, turn any leftovers into $3 mystery bags, and run a regular squish set drop each week next term.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- MODEL TABS are filled from data below -->
+
+<!-- SOURCES -->
+<section class="view" id="v-sources" data-tab="sources" data-label="Sources">
+  <div class="panel" id="sources">
+    <h2>Sources</h2>
+    <ol class="sources">
+      <li><a href="https://www.dailycardinal.com/article/2026/03/state-street-shop-feeds-into-needoh-fever" target="_blank" rel="noopener">State Street shop feeds into NeeDoh fever</a>, The Daily Cardinal (UW–Madison), Mar 2026. 800 mini squishies sold out in about a day.</li>
+      <li><a href="https://www.nacs.org/insiders-share-whats-selling-on-campus" target="_blank" rel="noopener">Insiders share what's selling on campus</a>, NACS, Apr 2026. Squishy fidgets, plushies and stickers lead college store sales.</li>
+      <li><a href="https://squishwave-site.pages.dev/blog/how-to-start-wholesale-squishy-business" target="_blank" rel="noopener">How to start a wholesale squishy business</a>, Squishwave (wholesaler blog), Mar 2025. Wholesale vs. retail price ranges; over-ordering warning.</li>
+      <li><a href="https://www.walmart.com/ip/SYNCFUN-50-Pcs-Mochi-Squishy-Toys-Set-Mini-Party-Favors-Kids-Adults-Kawaii-Fidget-Stress-Relief-Small-Prize-Box-Classroom-Pinata-Stuffers/5480174450" target="_blank" rel="noopener">Mini mochi squishy multipack listing</a>, Walmart. 25 to 100 packs at about $0.24 to $0.44 per piece.</li>
+      <li><a href="https://campusrec.wwu.edu/care-packages" target="_blank" rel="noopener">Care packages</a>, Western Washington University Campus Rec. Finals care pack fundraiser.</li>
+      <li><a href="https://alumni.grinnell.edu/events/event-registrations/care-package-orders-fall-2025" target="_blank" rel="noopener">Care package orders, Fall 2025</a>, Grinnell College. Recurring finals care pack program for families.</li>
+      <li><a href="https://givebutter.com/Canterburycarebags" target="_blank" rel="noopener">Canterbury finals care bags</a>, Givebutter. Student ministry finals care bag fundraiser.</li>
+      <li><a href="https://qikify.com/blogs/all-articles/how-to-start-a-mystery-box-business" target="_blank" rel="noopener">How to start a mystery box business</a>, Qikify, 2026. Start with 20 to 30 boxes, guarantee value, disclose odds.</li>
+      <li><a href="https://qikify.com/blogs/all-articles/blind-bags" target="_blank" rel="noopener">Blind bags guide</a>, Qikify, 2026. Identical opaque bags; don't raise prices to fund a rare item.</li>
+      <li><a href="https://www.shopify.com/blog/shopify-pre-orders" target="_blank" rel="noopener">Pre-orders guide</a>, Shopify, 2026. Pre-orders test demand; FTC 30-day shipping rule.</li>
+      <li><a href="https://www.shopify.com/ca/blog/limited-drops" target="_blank" rel="noopener">Limited drops</a>, Shopify, 2026. 31% of shoppers more likely to buy "limited edition"; don't fake scarcity.</li>
+      <li><a href="https://students.tufts.edu/office-campus-life/event-resources/event-types-and-guidelines/solicitation-vending-and-distributions" target="_blank" rel="noopener">Solicitation, vending and distributions</a>, Tufts University. Tabling needs approval; door-to-door sales banned.</li>
+      <li><a href="https://catalog.upenn.edu/pennbook/vending-policy/" target="_blank" rel="noopener">Vending policy</a>, University of Pennsylvania. Vending without a permit leads to eviction from campus.</li>
+      <li><a href="https://www.rushordertees.com/catalog/prime-line/round-ball-super-squish-stress-ball/" target="_blank" rel="noopener">Super squish stress ball (custom print)</a>, RushOrderTees. 150 minimum, about $3.30 to $3.41 each.</li>
+    </ol>
+    <p class="note">Profit figures use your unit costs (mini mochi $0.13, stress ball $0.46, gift bag $0.06) and the suggested prices on each tab. Sales-per-hour and time figures are estimates, not sourced data. Rules differ by school, so check yours.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+const COST={mochi:0.13,ball:0.46,bag:0.06};
+const $=s=>document.querySelector(s);
+const money=n=>"$"+n.toFixed(2);
+const MODELS=[
+ {id:"preorder",name:"Pre-order drops",rank:1,scores:{profit:4,time:4,risk:5,startup:5},
+  one:"Take orders and payment first, then buy and pack only what sold.",
+  how:["Post a short menu on Instagram or your class group chats with an order deadline (3 to 5 days) and one pickup time and place.","Collect payment up front by Venmo or a simple form.","After the deadline, buy only what you need, pack, and hand off at the pickup spot.","Repeat every week or two with a new color or theme to keep it fresh."],
+  recipe:{label:"Squish set (3 mochis + 1 stress ball, bagged)",price:5,items:[["3 mini mochis",3*COST.mochi],["1 stress ball",COST.ball],["1 gift bag",COST.bag]]},
+  hours:"About 2 to 3 hours a week (posting, one supply run, packing, one pickup hour).",
+  good:["Almost no leftover stock: you buy after people pay.","Shows exactly what sells before you spend more.","Fits a student schedule: one pickup slot instead of hours at a table."],
+  watch:["Always give a pickup date. The FTC expects delivery within 30 days if no date is stated, and late orders need a refund option.","Don't fake scarcity with made-up countdowns or low-stock claims.","Needs a bit of social reach; ask friends to share the first post."],
+  src:[10,11,2]},
+ {id:"finals",name:"Finals care packs",rank:2,scores:{profit:5,time:3,risk:4,startup:4},
+  one:"A themed stress-relief pack sold right before exams, to students and their parents.",
+  how:["Build one pack: 5 mini mochis, 2 stress balls, a gift bag and a handwritten \"you've got this\" note.","Sell it as a pre-order with a pickup date before finals week. Pitch parents too; colleges already sell care packs to families.","Offer a \"send to a friend\" option with a name tag so students gift them.","Pack everything in one evening and hand off in one or two pickup slots."],
+  recipe:{label:"Finals survival pack",price:10,items:[["5 mini mochis",5*COST.mochi],["2 stress balls",2*COST.ball],["1 gift bag",COST.bag]]},
+  hours:"About 4 to 6 hours in finals weeks (more packing), close to zero the rest of the term.",
+  good:["Highest profit per sale of any model.","Proven demand: schools, rec centers and student groups run these every finals season.","Gift buyers (parents, friends) care less about price."],
+  watch:["Only sells twice a year, so it can't be your only model.","You compete with school and club care packs, so stand out with squishies and a personal note.","Lock the order deadline early; finals week has no slack."],
+  src:[5,6,7]},
+ {id:"mystery",name:"Mystery bags",rank:3,scores:{profit:3,time:4,risk:4,startup:5},
+  one:"Sealed bags with a surprise mix, a fun impulse buy and a way to clear leftovers.",
+  how:["Fill identical opaque bags with 3 mini mochis each. Put a stress ball in 1 of every 4 bags as the \"rare\" pull.","Write the odds on the sign or post (\"1 in 4 has a stress ball\").","Sell for $3 at pickups, pop-ups or as a pre-order add-on.","Use them to move whatever colors didn't sell."],
+  recipe:{label:"Mystery bag (3 mochis, 1-in-4 stress ball)",price:3,items:[["3 mini mochis",3*COST.mochi],["Stress ball, 1 in 4 bags (average)",COST.ball/4],["1 gift bag",COST.bag]]},
+  hours:"About 1 to 2 hours a week to pack; selling piggybacks on other models.",
+  good:["Turns leftover stock into cash.","Cheap price point, easy yes for students.","No new buying needed to start."],
+  watch:["Always state the odds and guarantee each bag is worth the price.","Don't raise the price to pay for a rare item.","Low profit per bag, so it works as an add-on, not a main income."],
+  src:[8,9]},
+ {id:"bulk",name:"Bulk orders for student orgs",rank:4,scores:{profit:4,time:3,risk:4,startup:4},
+  one:"Sell squishies by the dozen to clubs for events, rush week, giveaways and study nights.",
+  how:["Make a one-page price sheet: e.g. 50 stress balls for $75 or 100 mini mochis for $60.","Message club officers, RAs and student government 2 to 3 weeks before big events.","Take a 50% deposit so the order is covered before you buy.","Offer free pickup on campus to beat online shipping times."],
+  recipe:{label:"Club order: 50 stress balls at $1.50",price:75,items:[["50 stress balls",50*COST.ball]]},
+  hours:"About 3 to 4 hours per order, mostly outreach and follow-up.",
+  good:["Big profit per order with very few orders.","Deposits keep risk low.","Repeat business: clubs run events every term."],
+  watch:["Thin price per unit: students can find mochis online for about $0.24 to $0.44 each.","Custom logos need a 150-unit minimum at about $3.30+ each, so skip logos at first.","Slow to land the first order; you need photos and references."],
+  src:[4,14]},
+ {id:"popup",name:"Pop-up table",rank:5,scores:{profit:3,time:2,risk:2,startup:4},
+  one:"A table in a busy spot where students see, squeeze and buy on the spot.",
+  how:["Ask student activities or your org about tabling rules and booking.","Price simply: mochis $1 each or 3 for $2.50, stress balls $3, squish set $5.","Pick high-traffic times (lunch, before finals) and bring a QR code for payment.","Bring a sign-up sheet for your next pre-order drop."],
+  recipe:{label:"Typical table sale (3 mochis for $2.50)",price:2.5,items:[["3 mini mochis",3*COST.mochi]]},
+  hours:"About 3 hours per session with setup; 2 sessions a week is about 6 hours.",
+  good:["People can touch the product, which sells squishies.","Great for finding buyers for future drops.","Instant feedback on colors and prices."],
+  watch:["Many schools require approval or a permit to sell; some evict vendors without one.","You bring stock you might not sell, so leftovers are likely.","Most hours per dollar of any model."],
+  src:[12,13,1]}
+];
+MODELS.forEach(m=>{m.cost=m.recipe.items.reduce((a,i)=>a+i[1],0);m.profit=m.recipe.price-m.cost;});
+
+const W_KEYS=[["profit","Profit"],["time","Time"],["risk","Low risk"],["startup","Startup cost"]];
+let W={profit:3,time:3,risk:4,startup:2};
+try{const s=JSON.parse(localStorage.getItem("sq_w")||"null");if(s)W=Object.assign(W,s);}catch(e){}
+let GOAL=150;
+try{const g=+localStorage.getItem("sq_goal");if(g>0)GOAL=g;}catch(e){}
+$("#goal").value=GOAL;
+
+const dots=n=>'<span class="dots" aria-label="'+n+' of 5">'+[1,2,3,4,5].map(i=>'<i class="'+(i<=n?"on":"")+'"></i>').join("")+"</span>";
+const score=m=>{const t=W_KEYS.reduce((a,[k])=>a+W[k],0)||1;return W_KEYS.reduce((a,[k])=>a+W[k]*m.scores[k],0)/t;};
+const pill=s=>s>=4?'<span class="pill good">Strong</span>':s>=3.3?'<span class="pill mid">Okay</span>':'<span class="pill low">Weak</span>';
+const salesFor=m=>Math.ceil(GOAL/m.profit);
+
+function renderWeights(){
+  $("#weights").innerHTML=W_KEYS.map(([k,l])=>'<label for="w-'+k+'">'+l+' weight <output id="o-'+k+'">'+W[k]+'</output><input id="w-'+k+'" type="range" min="0" max="5" step="1" value="'+W[k]+'"></label>').join("");
+  W_KEYS.forEach(([k])=>$("#w-"+k).addEventListener("input",e=>{W[k]=+e.target.value;$("#o-"+k).textContent=W[k];try{localStorage.setItem("sq_w",JSON.stringify(W));}catch(_){}renderTable();}));
+}
+function renderTable(){
+  const rows=MODELS.map(m=>({m,s:score(m)})).sort((a,b)=>b.s-a.s);
+  $("#cmp").innerHTML=rows.map((r,i)=>{const m=r.m;return '<tr class="'+(i===0?"top1":"")+'"><td class="model"><button data-go="'+m.id+'">'+m.name+'</button></td>'+
+    W_KEYS.map(([k])=>"<td>"+dots(m.scores[k])+"</td>").join("")+
+    '<td class="num">'+money(m.profit)+'</td><td class="num">'+salesFor(m)+(m.id==="bulk"?" orders":" sales")+'</td><td><span class="total num">'+r.s.toFixed(1)+"</span> "+pill(r.s)+"</td></tr>";}).join("");
+  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+  MODELS.forEach(m=>{const el=document.getElementById("goal-"+m.id);if(el)el.textContent=salesFor(m);});
+}
+$("#goal").addEventListener("input",e=>{const v=+e.target.value;if(v>0){GOAL=v;try{localStorage.setItem("sq_goal",v);}catch(_){}renderTable();document.querySelectorAll(".goalnum").forEach(x=>x.textContent="$"+GOAL);}});
+
+const sup=a=>a.map(n=>'<sup><a href="#sources">'+n+"</a></sup>").join("");
+function modelView(m){
+  const sc=W_KEYS.map(([k,l])=>'<div><small>'+l+'</small>'+dots(m.scores[k])+"</div>").join("");
+  return '<section class="view" id="v-'+m.id+'" data-tab="'+m.id+'" data-label="'+m.name+'" hidden>'+
+  '<div class="panel"><span class="eyebrow">Ranked #'+m.rank+' for your goals</span><h2>'+m.name+'</h2><p class="lede">'+m.one+'</p><div class="scorebar">'+sc+'</div></div>'+
+  '<div class="panel"><h3>Profit per sale, with your costs</h3><div class="recipe"><div class="price"><span>'+m.recipe.label+'</span><span class="num">'+money(m.recipe.price)+'</span></div>'+
+    m.recipe.items.map(i=>'<div><span>'+i[0]+'</span><span class="num">−'+money(i[1])+'</span></div>').join("")+
+    '<div><span>Profit</span><span class="num">'+money(m.profit)+'</span></div></div>'+
+  '<div class="stats"><div class="stat"><b class="num">'+Math.round(m.profit/m.recipe.price*100)+'%</b><span>margin</span></div>'+
+    '<div class="stat"><b class="num">'+Math.ceil(28/m.profit)+'</b><span>'+(m.id==="bulk"?"order":"sales")+' to earn back your $28</span></div>'+
+    '<div class="stat"><b class="num" id="goal-'+m.id+'">'+salesFor(m)+'</b><span>'+(m.id==="bulk"?"orders":"sales")+' a month for <span class="goalnum">$'+GOAL+'</span></span></div></div>'+
+  '<p class="note">Time: '+m.hours+'</p></div>'+
+  '<div class="panel"><h3>How to run it</h3><ul class="clean">'+m.how.map(x=>"<li>"+x+"</li>").join("")+'</ul></div>'+
+  '<div class="panel"><div class="cols"><div><h3>Why it works</h3><ul class="clean">'+m.good.map(x=>"<li>"+x+"</li>").join("")+'</ul></div>'+
+  '<div><h3>Watch out for</h3><ul class="clean">'+m.watch.map(x=>"<li>"+x+"</li>").join("")+'</ul></div></div><p class="note">Sources: '+sup(m.src)+'</p></div></section>';
+}
+$("#v-sources").insertAdjacentHTML("beforebegin",MODELS.slice().sort((a,b)=>a.rank-b.rank).map(modelView).join(""));
+
+const views=[...document.querySelectorAll("section.view")];
+$("#tabrow").innerHTML=views.map(v=>'<button role="tab" id="t-'+v.dataset.tab+'" aria-controls="'+v.id+'" data-t="'+v.dataset.tab+'">'+v.dataset.label+"</button>").join("");
+function go(t,push=true){
+  if(!views.some(v=>v.dataset.tab===t))t="overview";
+  views.forEach(v=>v.hidden=v.dataset.tab!==t);
+  document.querySelectorAll("#tabrow button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
+  const b=$("#t-"+t);if(b)b.scrollIntoView({block:"nearest",inline:"nearest"});
+  if(push&&location.hash!=="#"+t)history.replaceState(null,"","#"+t);
+  window.scrollTo({top:0});
+}
+document.querySelectorAll("#tabrow button").forEach(b=>b.onclick=()=>go(b.dataset.t));
+document.addEventListener("click",e=>{const a=e.target.closest('a[href="#sources"]');if(a){e.preventDefault();go("sources");}});
+window.addEventListener("hashchange",()=>go(location.hash.slice(1),false));
+renderWeights();renderTable();
+go(location.hash.slice(1)||"overview",false);
+</script>

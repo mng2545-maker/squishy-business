@@ -1,0 +1,90 @@
+[
+ {
+  "model": "NEW: Finals Drop menu + dorm delivery ($1 fee)",
+  "median_profit": 177.22,
+  "p10_profit": 172.48,
+  "p90_profit": 180.72,
+  "median_hours": 16.6,
+  "profit_per_hour": 10.59,
+  "pct_sold_out_before_break": 100,
+  "median_sellout_week": 2.0,
+  "median_leftover_cost": 0.13
+ },
+ {
+  "model": "NEW: Finals Drop menu (pre-order: pack + set + mystery + trio)",
+  "median_profit": 143.28,
+  "p10_profit": 137.72,
+  "p90_profit": 147.66,
+  "median_hours": 8.1,
+  "profit_per_hour": 17.28,
+  "pct_sold_out_before_break": 97,
+  "median_sellout_week": 2.0,
+  "median_leftover_cost": 0.13
+ },
+ {
+  "model": "Pop-up table",
+  "median_profit": 143.0,
+  "p10_profit": 141.0,
+  "p90_profit": 144.5,
+  "median_hours": 12.0,
+  "profit_per_hour": 11.79,
+  "pct_sold_out_before_break": 96,
+  "median_sellout_week": 2.0,
+  "median_leftover_cost": 0.0
+ },
+ {
+  "model": "NEW: Pop-up + pre-order sign-up sheet",
+  "median_profit": 141.0,
+  "p10_profit": 138.94,
+  "p90_profit": 142.5,
+  "median_hours": 15.0,
+  "profit_per_hour": 9.46,
+  "pct_sold_out_before_break": 100,
+  "median_sellout_week": 2.0,
+  "median_leftover_cost": 0.13
+ },
+ {
+  "model": "Pre-order drops (squish set)",
+  "median_profit": 96.4,
+  "p10_profit": 96.4,
+  "p90_profit": 96.4,
+  "median_hours": 7.0,
+  "profit_per_hour": 13.77,
+  "pct_sold_out_before_break": 82,
+  "median_sellout_week": 3.0,
+  "median_leftover_cost": 5.85
+ },
+ {
+  "model": "Finals care packs only",
+  "median_profit": 92.0,
+  "p10_profit": 92.0,
+  "p90_profit": 92.0,
+  "median_hours": 3.8,
+  "profit_per_hour": 24.21,
+  "pct_sold_out_before_break": 100,
+  "median_sellout_week": 1.0,
+  "median_leftover_cost": 8.26
+ },
+ {
+  "model": "Mystery bags",
+  "median_profit": 90.5,
+  "p10_profit": 90.5,
+  "p90_profit": 90.5,
+  "median_hours": 6.0,
+  "profit_per_hour": 15.08,
+  "pct_sold_out_before_break": 39,
+  "median_sellout_week": 8.0,
+  "median_leftover_cost": 6.9
+ },
+ {
+  "model": "Bulk orders for orgs",
+  "median_profit": 32.0,
+  "p10_profit": -28.0,
+  "p90_profit": 62.0,
+  "median_hours": 24.0,
+  "profit_per_hour": 1.33,
+  "pct_sold_out_before_break": 4,
+  "median_sellout_week": 13.0,
+  "median_leftover_cost": 11.4
+ }
+]

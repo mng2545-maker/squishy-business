@@ -1,0 +1,588 @@
+<title>Squish Drop</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Silkscreen&display=swap">
+<style>
+/* Layout: an early-web "personal site" window. Cloud banner + gel-button nav, then three columns:
+   left sidebar boxes, center scrapbook menu, right sidebar order box. Stacks to one column on phones.
+   Deliberately single-theme: a committed pastel Y2K look, colors set explicitly for any host theme. */
+:root{
+  color-scheme:light;
+  --pink:#ff8fc3; --pink-deep:#e2508f; --pink-pale:#ffe3f1; --blue:#8fd3ff; --blue-deep:#3a8fd6; --blue-pale:#e3f4ff;
+  --lilac:#c9b6ff; --mint:#b9f0d8; --butter:#fff1a8; --ink:#4a2a45; --soft:#8a6585; --paper:#fffafd; --line:#f6bfdc;
+  --ok:#2e8a5a; --ok-bg:#dff7ea;
+  --logo:"Baloo 2","Arial Rounded MT Bold",system-ui,sans-serif;
+  --body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --pixel:"Silkscreen","Courier New",monospace;
+}
+*{box-sizing:border-box}
+html{background:#f7d9f0}
+body{color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.5;
+  background:
+    radial-gradient(circle at 12% 18%,rgba(255,255,255,.9) 0 1.5px,transparent 2.5px),
+    radial-gradient(circle at 68% 42%,rgba(255,255,255,.8) 0 1px,transparent 2px),
+    radial-gradient(circle at 35% 75%,rgba(255,255,255,.85) 0 1.5px,transparent 2.5px),
+    linear-gradient(135deg,#ffd1ea 0%,#e8d6ff 35%,#c9ecff 65%,#ffd8ee 100%);
+  background-size:90px 90px,130px 130px,70px 70px,100% 100%;background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:#ffd1ea}
+p{margin:0}
+h1,h2,h3{margin:0;line-height:1.05;text-wrap:balance}
+a{color:var(--blue-deep)}
+.outer{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:22px 48px}
+.site{max-width:1120px;margin:0 auto;background:var(--paper);border:3px solid var(--pink);border-radius:18px;box-shadow:0 0 0 6px #fff,0 0 0 9px var(--blue),0 18px 40px rgba(122,60,130,.25);overflow:hidden}
+.titlebar{display:flex;align-items:center;gap:8px;padding:7px 12px;background:linear-gradient(#ffc2e0,#ff9fcd);border-bottom:2px solid var(--pink-deep);font-family:var(--pixel);font-size:.72rem;color:#fff;text-shadow:1px 1px 0 var(--pink-deep)}
+.titlebar i{width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--pink-deep);display:inline-block}
+.titlebar span{flex:1;text-align:center;letter-spacing:.06em}
+/* banner */
+.banner{position:relative;padding:26px 22px 22px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;align-items:center;
+  background:
+    radial-gradient(ellipse 120px 34px at 12% 78%,#fff 60%,transparent 62%),
+    radial-gradient(ellipse 90px 30px at 20% 70%,#fff 60%,transparent 62%),
+    radial-gradient(ellipse 140px 36px at 88% 22%,#fff 60%,transparent 62%),
+    radial-gradient(ellipse 80px 26px at 80% 30%,#fff 60%,transparent 62%),
+    linear-gradient(#a9dcff,#d6efff 60%,#ffe6f3);border-bottom:3px dotted var(--pink)}
+.logo{font-family:var(--logo);font-weight:800;font-size:clamp(2.7rem,7.5vw,4.8rem);color:var(--pink);letter-spacing:.01em;
+  -webkit-text-stroke:3px #fff;paint-order:stroke fill;
+  text-shadow:0 4px 0 var(--pink-deep),0 7px 0 rgba(226,80,143,.35),0 10px 18px rgba(226,80,143,.25)}
+.tagline{font-family:var(--pixel);font-size:.82rem;color:var(--blue-deep);background:rgba(255,255,255,.8);display:inline-block;padding:4px 10px;border-radius:6px;margin-top:6px}
+.lede{max-width:44ch;margin-top:10px;font-weight:600;color:var(--ink)}
+.pile{position:relative;aspect-ratio:1.25;max-width:100%}
+.pile canvas{width:100%;height:100%;display:block}
+.spark{position:absolute;color:#fff;text-shadow:0 0 6px var(--pink),0 0 2px var(--blue-deep);font-size:1.3rem;pointer-events:none;animation:twinkle 2.4s ease-in-out infinite}
+.spark.s2{animation-delay:.8s;font-size:.9rem}.spark.s3{animation-delay:1.5s;font-size:1.6rem}
+@keyframes twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7) rotate(20deg)}}
+/* nav */
+.nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:12px;background:repeating-linear-gradient(45deg,var(--pink-pale) 0 10px,#fff 10px 20px);border-bottom:3px dotted var(--pink)}
+.gel{display:inline-block;text-decoration:none;font-family:var(--pixel);font-size:.78rem;color:#fff;padding:8px 14px;border-radius:999px;border:2px solid var(--blue-deep);
+  background:linear-gradient(#bfe8ff 0%,#6cc2f5 50%,#3a9be0 51%,#7cd0ff 100%);text-shadow:1px 1px 0 var(--blue-deep);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 2px 0 rgba(58,143,214,.4)}
+.gel.p{border-color:var(--pink-deep);background:linear-gradient(#ffd3ea 0%,#ff9fcd 50%,#f06fac 51%,#ffa9d4 100%);text-shadow:1px 1px 0 var(--pink-deep);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 2px 0 rgba(226,80,143,.4)}
+.gel:hover{filter:brightness(1.07)}
+/* columns */
+.cols{display:grid;grid-template-columns:200px minmax(0,1fr) 330px;gap:16px;padding:16px;align-items:start;
+  background-image:radial-gradient(var(--line) 1px,transparent 1.5px);background-size:16px 16px}
+.box{background:#fff;border:2px solid var(--pink);border-radius:12px;overflow:hidden;box-shadow:3px 3px 0 var(--lilac)}
+.box.b{border-color:var(--blue)}.box.b .bh{background:linear-gradient(#cdeeff,#9fd8ff);color:var(--blue-deep);border-color:var(--blue)}
+.bh{font-family:var(--pixel);font-size:.75rem;padding:6px 10px;background:linear-gradient(#ffd6ec,#ffb3d9);color:var(--pink-deep);border-bottom:2px dashed var(--pink);letter-spacing:.04em}
+.bb{padding:10px 12px;display:grid;gap:8px;font-size:.92rem}
+.side{display:grid;gap:14px;min-width:0}
+.side ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.side li a{text-decoration:none;color:var(--ink);font-weight:700}
+.side li a::before{content:"♡ ";color:var(--pink-deep)}
+.side li a:hover{color:var(--pink-deep)}
+.kv{display:grid;gap:2px}.kv b{font-family:var(--pixel);font-size:.68rem;color:var(--soft);font-weight:400}
+.kv span{font-weight:800}
+.mood{display:flex;align-items:center;gap:8px}
+.center{display:grid;gap:16px;min-width:0}
+.welcome{border:2px dashed var(--pink);border-radius:14px;background:#fff;padding:14px 16px;display:grid;gap:6px;position:relative}
+.welcome h2{font-family:var(--logo);font-size:1.6rem;color:var(--pink-deep)}
+.facts{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--blue-pale);border:2px solid var(--blue);border-radius:999px;padding:4px 11px;font-weight:700;font-size:.85rem}
+.chip b{color:var(--blue-deep)}
+/* scrapbook menu */
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px;padding:10px 4px}
+.prod{position:relative;background:#fff;border:1px solid #f0d6e6;border-radius:6px;padding:12px 12px 14px;display:grid;gap:8px;grid-template-rows:auto auto 1fr auto;box-shadow:0 6px 14px rgba(122,60,130,.15);transform:rotate(-1.2deg)}
+.prod:nth-child(even){transform:rotate(1.1deg)}
+.prod::before{content:"";position:absolute;top:-10px;left:50%;width:84px;height:22px;transform:translateX(-50%) rotate(-3deg);background:repeating-linear-gradient(90deg,rgba(143,211,255,.75) 0 8px,rgba(201,182,255,.75) 8px 16px);border-radius:2px}
+.prod:nth-child(even)::before{background:repeating-linear-gradient(90deg,rgba(255,143,195,.7) 0 8px,rgba(255,241,168,.8) 8px 16px);transform:translateX(-50%) rotate(4deg)}
+.prod .art{height:118px;border-radius:4px;display:grid;place-items:center;background:linear-gradient(var(--pink-pale),var(--blue-pale))}
+.prod .art svg{height:98px;width:auto;max-width:100%}
+.prod .art.photos{height:150px;display:grid;gap:4px;padding:4px;background:#fff;border:1px solid #f0d6e6}
+.prod .art.photos.n2{grid-template-columns:1fr 1fr}
+.prod .art.photos img{width:100%;height:100%;object-fit:cover;border-radius:3px;min-width:0}
+.prod h3{font-family:var(--logo);font-size:1.35rem;font-weight:800;color:var(--ink)}
+.prod p{color:var(--soft);font-size:.9rem}
+.prod .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.price{font-family:var(--logo);font-size:1.5rem;font-weight:800;color:var(--pink-deep)}
+.prod:last-child:nth-child(odd){grid-column:1/-1}
+.prod.sold{opacity:.55}
+.prod.sold::after{content:"SOLD OUT";position:absolute;top:40%;left:50%;transform:translate(-50%,-50%) rotate(-12deg);font-family:var(--pixel);font-size:1.1rem;color:#fff;background:var(--pink-deep);padding:6px 14px;border:3px solid #fff;border-radius:8px}
+.soldlist{display:flex;flex-wrap:wrap;gap:6px}
+.soldlist label{display:flex;align-items:center;gap:6px;font-weight:600;background:var(--pink-pale);padding:5px 9px;border-radius:8px}
+.soldlist input{width:auto}
+.tag{position:absolute;top:8px;right:-8px;font-family:var(--pixel);font-size:.62rem;padding:4px 8px;background:var(--butter);border:2px solid #f2c94c;border-radius:6px;transform:rotate(6deg);max-width:60%;text-align:center;line-height:1.3}
+.qty{display:inline-flex;align-items:center;border:2px solid var(--pink);border-radius:999px;overflow:hidden;background:#fff}
+.qty button{all:unset;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;font-size:1.15rem;font-weight:800;color:var(--pink-deep)}
+.qty button:hover{background:var(--pink-pale)}
+.qty output{min-width:26px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+.qty button:focus-visible,.btn:focus-visible,.gel:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--blue-deep);outline-offset:2px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.how > div{background:#fff;border:2px solid var(--blue);border-radius:12px;padding:12px;display:grid;gap:4px;box-shadow:3px 3px 0 var(--mint)}
+.step{font-family:var(--pixel);font-size:.75rem;color:#fff;background:var(--blue-deep);border-radius:6px;padding:2px 8px;justify-self:start}
+.how h3{font-family:var(--logo);font-size:1.15rem}
+.how p{color:var(--soft);font-size:.9rem}
+.faq{display:grid;gap:8px}
+.faq details{background:#fff;border:2px solid var(--line);border-radius:10px;padding:9px 12px}
+.faq summary{cursor:pointer;font-weight:800}
+.faq summary::marker{color:var(--pink-deep)}
+.faq p{margin-top:6px;color:var(--soft)}
+/* order box */
+aside.bag{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px)}
+aside.bag .bb{gap:12px}
+.lines{display:grid;gap:5px;font-variant-numeric:tabular-nums}
+.lines div{display:flex;justify-content:space-between;gap:10px}
+.lines .tot{border-top:2px dotted var(--pink);padding-top:7px;font-weight:800;font-size:1.05rem}
+.empty{color:var(--soft);font-size:.9rem}
+form{display:grid;gap:9px}
+label{display:grid;gap:3px;font-weight:700;font-size:.86rem}
+input,textarea,select{font:inherit;font-weight:600;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:56px;resize:vertical}
+.radio{display:flex;gap:6px;flex-wrap:wrap}
+.radio label{display:flex;align-items:center;gap:6px;background:var(--blue-pale);padding:7px 10px;border-radius:10px;cursor:pointer;border:2px solid var(--blue)}
+.radio input{width:auto;accent-color:var(--pink-deep)}
+.btn{all:unset;cursor:pointer;text-align:center;font-family:var(--logo);font-weight:800;font-size:1.15rem;color:#fff;padding:10px 16px;border-radius:999px;border:2px solid var(--pink-deep);
+  background:linear-gradient(#ffd3ea 0%,#ff9fcd 48%,#f06fac 52%,#ffa9d4 100%);text-shadow:0 1px 0 var(--pink-deep);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 3px 0 rgba(226,80,143,.45)}
+.btn[aria-disabled="true"]{filter:grayscale(.6);opacity:.55;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--pink-deep);text-shadow:none;font-size:.95rem;padding:7px 12px}
+.note{font-size:.82rem;color:var(--soft)}
+.done{background:var(--ok-bg);border:2px dashed var(--ok);border-radius:12px;padding:12px;display:grid;gap:8px}
+.done code{font-family:var(--pixel);font-size:1.3rem;color:var(--ok)}
+.copybox{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px;font-size:.82rem;user-select:all}
+/* owner */
+.owner{margin:0 16px 16px;border:3px dashed var(--lilac);border-radius:14px;background:#fff;padding:16px;display:grid;gap:14px}
+.owner h2{font-family:var(--logo);font-size:1.5rem;color:#7a5cc8}
+.owner .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.golive{background:var(--butter);border-radius:10px;padding:10px 12px}
+.golive ul{margin:6px 0 0;padding-left:1.2em}
+.tw{overflow-x:auto;border:2px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:.9rem}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--pink-pale);font-family:var(--pixel);font-size:.65rem;font-weight:400;color:var(--pink-deep)}
+td.num{font-variant-numeric:tabular-nums}
+.stats{display:flex;flex-wrap:wrap;gap:8px}
+.stat{background:var(--blue-pale);border:2px solid var(--blue);border-radius:10px;padding:8px 12px;display:grid}
+.stat b{font-family:var(--logo);font-size:1.35rem}
+.stat span{font-size:.75rem;color:var(--soft)}
+footer{padding:14px 16px 18px;display:grid;gap:10px;justify-items:center;text-align:center;border-top:3px dotted var(--pink);background:var(--pink-pale)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.badge88{width:88px;height:31px;display:grid;place-items:center;font-family:var(--pixel);font-size:.55rem;line-height:1.1;border:1px solid var(--ink);color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.35)}
+.badge88:nth-child(1){background:linear-gradient(90deg,var(--pink-deep),var(--pink))}
+.badge88:nth-child(2){background:linear-gradient(90deg,var(--blue-deep),var(--blue))}
+.badge88:nth-child(3){background:linear-gradient(90deg,#7a5cc8,var(--lilac))}
+.badge88:nth-child(4){background:linear-gradient(90deg,#2e8a5a,var(--mint));}
+footer p{font-size:.82rem;color:var(--soft)}
+@media (max-width:980px){.cols{grid-template-columns:minmax(0,1fr) 320px}.side.left{grid-column:1 / -1;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}}
+@media (max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}aside.bag{position:static}.banner{grid-template-columns:minmax(0,1fr)}.pile{max-height:200px;justify-self:center;width:100%}.how{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.menu{grid-template-columns:minmax(0,1fr)}.prod,.prod:nth-child(even){transform:none}}
+
+/* floating squishy friends + cat trail */
+.floaters{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+.floater{position:absolute;left:0;top:0;will-change:transform;filter:drop-shadow(0 10px 8px rgba(122,60,130,.22))}
+.floater svg{display:block;width:100%;height:auto}
+.trail{position:fixed;left:0;top:0;width:48px;height:48px;pointer-events:none;z-index:9;opacity:0;transition:opacity .4s;will-change:transform;filter:drop-shadow(0 3px 3px rgba(122,60,130,.25))}
+.trail svg{width:100%;height:100%;display:block}
+@media (max-width:760px){.trail{width:38px;height:38px}}
+@media (prefers-reduced-motion:reduce){.trail{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="floaters" id="floaters" aria-hidden="true"></div>
+<div class="outer">
+<div class="site">
+  <div class="titlebar" aria-hidden="true"><i></i><i></i><i></i><span>✦ welcome to the squish café ✦</span></div>
+
+  <header class="banner">
+    <div>
+      <h1 class="logo" id="shopName">Squish Drop</h1>
+      <span class="tagline">♡ tiny squishies for finals season ♡</span>
+      <p class="lede">Mini mochis, big mochis, stress balls, a few one-of-a-kind squishies and goofy stickers, packed by a student for students. Small batch, pre-order only, picked up on campus.</p>
+    </div>
+    <div class="pile" aria-hidden="true">
+      <canvas id="pile"></canvas>
+      <span class="spark" style="top:4%;left:8%">✦</span><span class="spark s2" style="top:18%;right:6%">✧</span><span class="spark s3" style="bottom:10%;left:2%">✦</span><span class="spark s2" style="top:46%;left:46%">✧</span>
+    </div>
+  </header>
+
+  <nav class="nav" aria-label="Sections">
+    <a class="gel p" href="#menu">★ menu</a>
+    <a class="gel" href="#how">how it works</a>
+    <a class="gel" href="#faq">faq</a>
+    <a class="gel p" href="#bag">your order ♡</a>
+  </nav>
+
+  <div class="cols">
+    <div class="side left">
+      <div class="box"><div class="bh">♡ navigation</div><div class="bb"><ul>
+        <li><a href="#menu">Menu</a></li><li><a href="#how">How it works</a></li><li><a href="#faq">Questions</a></li><li><a href="#bag">Place an order</a></li></ul></div></div>
+      <div class="box b"><div class="bh">✦ shop status</div><div class="bb">
+        <div class="kv"><b>orders close</b><span id="sideDeadline">Fri, Dec 5</span></div>
+        <div class="kv"><b>pickup</b><span id="sidePickup">On campus, details by DM</span></div>
+        <div class="kv"><b>payment</b><span>Venmo only</span></div>
+      </div></div>
+      <div class="box"><div class="bh">☁ today's mood</div><div class="bb">
+        <div class="mood"><svg viewBox="0 0 44 36" width="44" height="36" aria-hidden="true"><defs><radialGradient id="mg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#ffc2e0"/><stop offset="1" stop-color="#ff8fc3"/></radialGradient></defs><ellipse cx="22" cy="20" rx="20" ry="14" fill="url(#mg)"/><circle cx="16" cy="21" r="2" fill="#4a2a45"/><circle cx="28" cy="21" r="2" fill="#4a2a45"/><path d="M19 25 q3 3 6 0" stroke="#4a2a45" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+        <span>squeezing through finals, one mochi at a time</span></div>
+      </div></div>
+    </div>
+
+    <main class="center">
+      <div class="welcome">
+        <h2>Welcome to the shop!</h2>
+        <p>Pick a pack, pay on Venmo, and grab it on campus. This batch is small, so pre-order before it's gone.</p>
+        <div class="facts">
+          <span class="chip">Orders close <b id="deadlineChip">Fri, Dec 5</b></span>
+          <span class="chip">Pickup <b id="pickupChip">on campus</b></span>
+          <span class="chip">Pay with <b>Venmo</b></span>
+        </div>
+      </div>
+
+      <div class="box" id="menuBox"><div class="bh">★ the menu</div>
+        <div class="bb"><div class="menu" id="menu"></div></div></div>
+
+      <div class="box b" id="how"><div class="bh">✦ how it works</div><div class="bb">
+        <section class="how" aria-label="How it works">
+          <div><span class="step">step 1</span><h3>Pick your squish</h3><p>Add packs and bags to your order before the deadline.</p></div>
+          <div><span class="step">step 2</span><h3>Pay on Venmo</h3><p>Send the total with your order code in the note. Your order is locked in once paid.</p></div>
+          <div><span class="step">step 3</span><h3>Pick up and squeeze</h3><p>Grab it at the pickup spot, or choose dorm drop-off.</p></div>
+        </section></div></div>
+
+      <div class="box" id="faq"><div class="bh">? questions</div><div class="bb">
+        <section class="faq" aria-label="Questions">
+          <details><summary>What's in a mystery bag?</summary><p>Three mini mochi squishies in random animals and colors, plus two surprise stickers. Every bag is worth its price.</p></details>
+          <details><summary>Are the photos exactly what I get?</summary><p>The photos show the same products, but mini mochis and stress balls come in random colors and styles. Tell us a favorite color in the notes and we'll try.</p></details>
+          <details><summary>What if it sells out?</summary><p>This is a small batch. If we run out of something you ordered, you'll be offered a swap or a full refund before pickup.</p></details>
+          <details><summary>Can my club order in bulk?</summary><p>Yes. Leave a note with your order or message us for event and giveaway pricing.</p></details>
+          <details><summary>Are these safe for kids?</summary><p>They're made for students and adults. Small parts: keep away from young children.</p></details>
+        </section></div></div>
+    </main>
+
+    <aside class="bag box" id="bag" aria-label="Your order"><div class="bh">♡ your order</div><div class="bb">
+      <div class="lines" id="lines"><p class="empty">Nothing yet. Add something from the menu.</p></div>
+      <form id="orderForm" novalidate>
+        <label for="cName">Your name<input id="cName" autocomplete="name" required></label>
+        <label for="cContact">Instagram or phone (so we can reach you)<input id="cContact" required></label>
+        <div class="radio" role="radiogroup" aria-label="How you get it">
+          <label for="fPickup"><input type="radio" name="fulfil" id="fPickup" value="pickup" checked> Pickup (free)</label>
+          <label for="fDorm" id="dormLabel"><input type="radio" name="fulfil" id="fDorm" value="dorm"> Dorm drop-off (+$1)</label>
+        </div>
+        <label for="cDorm" id="dormField" hidden>Dorm and room<input id="cDorm"></label>
+        <label for="cNotes">Notes (gift name, color wish, club order)<textarea id="cNotes"></textarea></label>
+        <button type="submit" class="btn" id="submitBtn" aria-disabled="true">Place pre-order ♡</button>
+        <p class="note" id="formMsg">No card details here. You'll pay on Venmo after you order.</p>
+      </form>
+      <div id="doneBox" hidden></div>
+    </div></aside>
+  </div>
+
+  <section class="owner" id="owner" hidden aria-label="Shop owner tools">
+    <h2>Shop owner tools <span class="note">(only you can see this)</span></h2>
+    <div class="golive" id="golive"></div>
+    <form id="settingsForm" class="grid">
+      <label for="sName">Shop name<input id="sName"></label>
+      <label for="sVenmo">Venmo handle (without @)<input id="sVenmo" placeholder="your-venmo"></label>
+      <label for="sSpot">Pickup spot<input id="sSpot" placeholder="e.g. library front steps"></label>
+      <label for="sTime">Pickup day and time<input id="sTime" placeholder="e.g. Sat Dec 6, 12–2 PM"></label>
+      <label for="sDeadline">Orders close<input id="sDeadline"></label>
+      <label for="sDelivery">Dorm drop-off<select id="sDelivery"><option value="on">Offered (+$1)</option><option value="off">Not offered</option></select></label>
+      <label for="sOpen">Store status<select id="sOpen"><option value="open">Taking orders</option><option value="closed">Closed (sold out or past deadline)</option></select></label>
+      <fieldset style="grid-column:1/-1;border:0;padding:0;margin:0;display:grid;gap:4px"><legend style="font-weight:700;font-size:.86rem">Mark sold out</legend><div class="soldlist" id="soldList"></div></fieldset>
+      <div style="display:flex;align-items:end"><button class="btn" type="submit">Save shop settings</button></div>
+    </form>
+    <p class="note" id="settingsMsg"></p>
+    <div class="stats" id="ownerStats"></div>
+    <div class="tw"><table><thead><tr><th>Code</th><th>Placed</th><th>Name</th><th>Contact</th><th>Items</th><th>How</th><th>Total</th><th>Status</th></tr></thead><tbody id="ordersBody"><tr><td colspan="8" class="note">No orders yet. They show up here as soon as customers place them.</td></tr></tbody></table></div>
+  </section>
+
+  <footer>
+    <div class="badges" aria-hidden="true"><span class="badge88">squish<br>powered</span><span class="badge88">pre-order<br>only</span><span class="badge88">made w/<br>♡ on campus</span><span class="badge88">venmo<br>accepted</span></div>
+    <p>Small-batch student shop. Prices in USD. Payment is handled on Venmo, never on this page.</p>
+  </footer>
+</div>
+</div>
+
+<script>
+// ===== Shop config (fallback when shop settings can't load) =====
+const DEFAULTS={name:"Squish Drop",venmo:"",spot:"",time:"",deadline:"Fri, Dec 5",delivery:"on",open:"open"};
+// Assumed first batch: 120 mini mochis, 25 stress balls, 15 gift bags. Caps keep orders within it.
+// Real stock from the first $28 order (9 items): 50 mini mochis, 8 stress balls, 4 big mochis,
+// 1 watermelon squishy, 1 crystal strawberry squishy, 200 stickers (100 cat meme + 100 animal), 20 gift bags.
+const STOCK={m:50,b:8,big:4,wm:1,sb:1,stk:200};
+const STOCK_LABELS={m:"Mini mochis",b:"Stress balls",big:"Big mochis",wm:"Watermelon",sb:"Crystal strawberry",stk:"Stickers"};
+const PRODUCTS=[
+ {id:"pack",name:"Finals Survival Pack",price:10,tag:"Best seller",desc:"4 mini mochis, 1 stress ball, 3 stickers and a handwritten good-luck note in a gift bag. Great for a friend in finals.",use:{m:4,b:1,stk:3},imgs:["mini-mochis-50","stress-balls"]},
+ {id:"set",name:"Squish Set",price:5,desc:"3 mini mochis, 1 stress ball and a sticker, bagged. The everyday desk buddy.",use:{m:3,b:1,stk:1},imgs:["stress-balls","mini-mochis-50"]},
+ {id:"mystery",name:"Mystery Bag",price:3,desc:"3 surprise mini mochis and 2 surprise stickers in a sealed gift bag. Animals, fruit, frogs, who knows.",use:{m:3,stk:2},imgs:["mini-mochis-50","cat-stickers"]},
+ {id:"big",name:"Big Squishy Mochi",price:4,tag:"Only 4",desc:"A palm-size round mochi squishy in soft pink or white. Slow, satisfying squeeze.",use:{big:1},imgs:["big-mochis"]},
+ {id:"wm",name:"Watermelon Squishy",price:4,tag:"Only 1!",desc:"One pink and green watermelon slice squishy, about 7 cm. First to order gets it.",use:{wm:1},imgs:["watermelon"]},
+ {id:"sb",name:"Crystal Strawberry",price:6,tag:"Only 1!",desc:"A clear, glittery pink strawberry stress squishy filled with tiny beads. The rarest thing in the shop.",use:{sb:1},imgs:["crystal-strawberry"]},
+ {id:"stickers",name:"Sticker Trio",price:1,desc:"3 stickers: goofy cat memes or cute animals. Say which in the notes. Easy add-on.",use:{stk:3},imgs:["cat-stickers","animal-stickers"]}
+];
+const DELIVERY_FEE=1;
+let S=Object.assign({},DEFAULTS);
+let cart={}; let SOLD=[]; let db=null, user=null, uid=null, isOwner=false, canWrite=true;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>"$"+(Math.round(n*100)/100).toFixed(2);
+
+let GID=0;
+function mochiSVG(colors,balls,mystery){
+  const n=colors.length; let defs="",body=""; let x=8;
+  const grad=(c)=>{const id="g"+(GID++);defs+='<radialGradient id="'+id+'" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="'+c+'" stop-opacity=".55"/><stop offset="1" stop-color="'+c+'"/></radialGradient>';return id;};
+  colors.forEach((c,i)=>{const y=i%2?52:44;const g=grad(c);
+    body+='<ellipse cx="'+(x+20)+'" cy="'+(y+40)+'" rx="19" ry="4" fill="#c9b6ff" opacity=".35"/>'+
+      '<ellipse cx="'+(x+20)+'" cy="'+(y+22)+'" rx="22" ry="17" fill="url(#'+g+')"/>'+
+      '<ellipse cx="'+(x+12)+'" cy="'+(y+13)+'" rx="6" ry="3" fill="#ffffff" opacity=".85" transform="rotate(-20 '+(x+12)+' '+(y+13)+')"/>'+
+      (mystery?'<text x="'+(x+20)+'" y="'+(y+30)+'" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="20" fill="#ffffff" stroke="#e2508f" stroke-width=".8">?</text>':
+      '<circle cx="'+(x+14)+'" cy="'+(y+24)+'" r="2" fill="#4a2a45"/><circle cx="'+(x+26)+'" cy="'+(y+24)+'" r="2" fill="#4a2a45"/><ellipse cx="'+(x+10)+'" cy="'+(y+28)+'" rx="3" ry="1.6" fill="#ff8fc3" opacity=".7"/><ellipse cx="'+(x+30)+'" cy="'+(y+28)+'" rx="3" ry="1.6" fill="#ff8fc3" opacity=".7"/><path d="M'+(x+17)+' '+(y+28)+' q3 3 6 0" stroke="#4a2a45" stroke-width="1.6" fill="none" stroke-linecap="round"/>');
+    x+=44;});
+  for(let i=0;i<balls;i++){const g=grad("#8fd3ff");body+='<ellipse cx="'+(x+18)+'" cy="78" rx="15" ry="3.5" fill="#c9b6ff" opacity=".35"/><circle cx="'+(x+18)+'" cy="58" r="18" fill="url(#'+g+')"/><ellipse cx="'+(x+11)+'" cy="49" rx="5" ry="3" fill="#fff" opacity=".9"/>';x+=40;}
+  return '<svg viewBox="0 0 '+(n*46+balls*40+10)+' 100" role="img" aria-hidden="true"><defs>'+defs+'</defs>'+body+'</svg>';
+}
+function renderMenu(){
+  $("#menu").innerHTML=PRODUCTS.map(p=>'<article class="prod" aria-labelledby="h-'+p.id+'">'+
+    '<div class="art photos n'+p.imgs.length+'">'+p.imgs.map(n=>'<img src="photos/'+n+'.jpg" alt="" loading="lazy">').join("")+'</div>'+
+    (p.tag?'<span class="tag">'+p.tag+'</span>':'')+'<span></span>'+
+    '<div style="display:grid;gap:6px"><h3 id="h-'+p.id+'">'+p.name+'</h3><p>'+p.desc+'</p></div>'+
+    '<div class="row"><span class="price">'+money(p.price)+'</span>'+
+    '<span class="qty"><button type="button" aria-label="Remove one '+p.name+'" data-dec="'+p.id+'">−</button><output id="q-'+p.id+'" aria-live="polite">0</output><button type="button" aria-label="Add one '+p.name+'" data-inc="'+p.id+'">+</button></span></div></article>').join("");
+  document.querySelectorAll("[data-inc]").forEach(b=>b.onclick=()=>setQty(b.dataset.inc,(cart[b.dataset.inc]||0)+1));
+  document.querySelectorAll("[data-dec]").forEach(b=>b.onclick=()=>setQty(b.dataset.dec,(cart[b.dataset.dec]||0)-1));
+}
+function setQty(id,q){
+  q=Math.max(0,Math.min(10,q));
+  // keep a single order within the batch
+  const trial=Object.assign({},cart,{[id]:q}); const need={};
+  PRODUCTS.forEach(p=>Object.entries(p.use).forEach(([k,v])=>need[k]=(need[k]||0)+(trial[p.id]||0)*v));
+  if(Object.keys(need).some(k=>need[k]>STOCK[k])){$("#formMsg").textContent="That's more than we have in stock right now. Leave a note and we'll try to restock.";return;}
+  if(SOLD.includes(id)&&q>(cart[id]||0)){$("#formMsg").textContent="That one is sold out.";return;}
+  if(q)cart[id]=q;else delete cart[id];
+  $("#q-"+id).textContent=q; renderBag();
+}
+function totals(){
+  let sub=0;PRODUCTS.forEach(p=>sub+=(cart[p.id]||0)*p.price);
+  const dorm=document.getElementById("fDorm").checked&&S.delivery==="on";
+  return {sub,fee:dorm&&sub>0?DELIVERY_FEE:0,total:sub+(dorm&&sub>0?DELIVERY_FEE:0),dorm};
+}
+function renderBag(){
+  const t=totals(); const items=PRODUCTS.filter(p=>cart[p.id]);
+  $("#lines").innerHTML=items.length?items.map(p=>'<div><span>'+cart[p.id]+' × '+p.name+'</span><span>'+money(cart[p.id]*p.price)+'</span></div>').join("")+
+    (t.fee?'<div><span>Dorm drop-off</span><span>'+money(t.fee)+'</span></div>':"")+
+    '<div class="tot"><span>Total</span><span>'+money(t.total)+'</span></div>':'<p class="empty">Nothing yet. Add something from the menu.</p>';
+  const ok=items.length>0&&S.open==="open";
+  $("#submitBtn").setAttribute("aria-disabled",String(!ok));
+  if(S.open!=="open")$("#formMsg").textContent="Orders are closed for this drop. Check back for the next one.";
+}
+function applySettings(){
+  SOLD=Array.isArray(S.soldOut)?S.soldOut:[];
+  PRODUCTS.forEach(p=>{const card=document.getElementById("h-"+p.id);if(!card)return;const art=card.closest(".prod");art.classList.toggle("sold",SOLD.includes(p.id));
+    if(SOLD.includes(p.id)&&cart[p.id]){delete cart[p.id];$("#q-"+p.id).textContent=0;}});
+  $("#shopName").textContent=S.name||DEFAULTS.name; document.title=S.name||DEFAULTS.name;
+  $("#deadlineChip").textContent=S.deadline||"soon";
+  $("#pickupChip").textContent=S.spot?S.spot:"on campus";
+  $("#sideDeadline").textContent=S.deadline||"soon";
+  $("#sidePickup").textContent=(S.spot||S.time)?[S.spot,S.time].filter(Boolean).join(", "):"On campus, details by DM";
+  const dOn=S.delivery==="on"; $("#dormLabel").hidden=!dOn; if(!dOn){$("#fPickup").checked=true;$("#dormField").hidden=true;}
+  renderBag();
+  if(isOwner)fillOwner();
+}
+document.querySelectorAll('input[name="fulfil"]').forEach(r=>r.onchange=()=>{$("#dormField").hidden=!$("#fDorm").checked;renderBag();});
+
+function code(){const a="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let s="SQ-";for(let i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)];return s;}
+function summaryText(o){
+  return (S.name||DEFAULTS.name)+" order "+o.code+"\n"+o.items.map(i=>i.qty+" x "+i.name).join("\n")+
+   "\n"+(o.how==="dorm"?"Dorm drop-off: "+o.dorm:"Pickup")+"\nTotal: "+money(o.total)+"\nName: "+o.name+" ("+o.contact+")"+(o.notes?"\nNotes: "+o.notes:"");
+}
+$("#orderForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if($("#submitBtn").getAttribute("aria-disabled")==="true")return;
+  const name=$("#cName").value.trim(), contact=$("#cContact").value.trim();
+  const t=totals(); const dormTxt=$("#cDorm").value.trim();
+  if(!name||!contact){$("#formMsg").textContent="Add your name and an Instagram handle or phone so we can reach you.";return;}
+  if(t.dorm&&!dormTxt){$("#formMsg").textContent="Add your dorm and room for drop-off, or switch to pickup.";return;}
+  const o={code:code(),createdAt:new Date().toISOString(),name:name.slice(0,80),contact:contact.slice(0,80),
+    items:PRODUCTS.filter(p=>cart[p.id]).map(p=>({id:p.id,name:p.name,qty:cart[p.id],price:p.price})),
+    how:t.dorm?"dorm":"pickup",dorm:t.dorm?dormTxt.slice(0,80):"",notes:$("#cNotes").value.trim().slice(0,300),
+    total:t.total,status:"new"};
+  let saved=false;
+  if(db&&uid&&canWrite){
+    $("#formMsg").textContent="Placing your order…";
+    try{
+      const ref=db.doc("orders/"+uid); const snap=await ref.get();
+      const prev=snap.exists&&Array.isArray(snap.data().orders)?snap.data().orders.slice():[];
+      prev.push(o); await ref.set({orders:prev,updatedAt:o.createdAt}); saved=true;
+    }catch(err){ if(err&&err.code==="invalid_argument")canWrite=false; }
+  }
+  showDone(o,saved);
+});
+function showDone(o,saved){
+  const v=S.venmo?'<b>@'+esc(S.venmo)+'</b>':'the Venmo handle we send you';
+  const box=$("#doneBox");
+  box.innerHTML='<div class="done"><span class="note">Your order code</span><code>'+esc(o.code)+'</code>'+
+   '<p>'+(saved?'Order received. ':'')+'Send <b>'+money(o.total)+'</b> on Venmo to '+v+' with <b>'+esc(o.code)+'</b> in the note. Your order is locked in once it\'s paid.</p>'+
+   (saved?'':'<p>To finish, copy this message and send it to the shop by DM or text:</p><div class="copybox" id="copyText"></div><button type="button" class="btn ghost" id="copyBtn">Copy order message</button>')+
+   '<p class="note">'+(S.spot||S.time?'Pickup: '+esc([S.spot,S.time].filter(Boolean).join(", "))+'.':'We\'ll message you pickup details before the drop.')+'</p>'+
+   '<button type="button" class="btn ghost" id="againBtn">Start a new order</button></div>';
+  if(!saved){$("#copyText").textContent=summaryText(o);
+    $("#copyBtn").onclick=()=>{const txt=summaryText(o);
+      const sel=()=>{const r=document.createRange();r.selectNodeContents($("#copyText"));const s=getSelection();s.removeAllRanges();s.addRange(r);};
+      try{navigator.clipboard.writeText(txt).then(()=>{$("#copyBtn").textContent="Copied";},sel);}catch(_){sel();}};}
+  $("#againBtn").onclick=()=>{cart={};PRODUCTS.forEach(p=>$("#q-"+p.id).textContent=0);box.hidden=true;$("#orderForm").hidden=false;renderBag();};
+  $("#orderForm").hidden=true; box.hidden=false;
+}
+
+// ===== owner tools =====
+function fillOwner(){
+  $("#owner").hidden=false;
+  $("#sName").value=S.name||"";$("#sVenmo").value=S.venmo||"";$("#sSpot").value=S.spot||"";$("#sTime").value=S.time||"";
+  $("#sDeadline").value=S.deadline||"";
+  $("#soldList").innerHTML=PRODUCTS.map(p=>'<label for="so-'+p.id+'"><input type="checkbox" id="so-'+p.id+'" value="'+p.id+'"'+((S.soldOut||[]).includes(p.id)?" checked":"")+'> '+p.name+'</label>').join("");$("#sDelivery").value=S.delivery||"on";$("#sOpen").value=S.open||"open";
+  const todo=[];if(!S.venmo)todo.push("Add your Venmo handle.");if(!S.spot)todo.push("Add a pickup spot.");if(!S.time)todo.push("Add a pickup day and time.");
+  todo.push("Check your school's rules on student sales.");
+  todo.push("Share this page: Share menu, then give customers access that lets them interact, so their orders save here.");
+  $("#golive").innerHTML='<b>Before you share this page</b><ul>'+todo.map(t=>"<li>"+esc(t)+"</li>").join("")+"</ul>";
+}
+$("#settingsForm").addEventListener("submit",async e=>{
+  e.preventDefault(); if(!db)return;
+  const n={name:$("#sName").value.trim().slice(0,40)||DEFAULTS.name,venmo:$("#sVenmo").value.trim().replace(/^@/,"").slice(0,40),
+    spot:$("#sSpot").value.trim().slice(0,80),time:$("#sTime").value.trim().slice(0,60),deadline:$("#sDeadline").value.trim().slice(0,40),
+    delivery:$("#sDelivery").value,open:$("#sOpen").value,soldOut:[...document.querySelectorAll('#soldList input:checked')].map(i=>i.value)};
+  $("#settingsMsg").textContent="Saving…";
+  try{await db.doc("settings/shop").set(n);$("#settingsMsg").textContent="Saved. Customers see the new details now.";}
+  catch(err){$("#settingsMsg").textContent="Couldn't save. Try again in a moment.";}
+});
+let ORDERS=[];
+function renderOrders(){
+  const all=[];ORDERS.forEach(d=>(d.data.orders||[]).forEach((o,i)=>all.push({doc:d.id,i,o})));
+  all.sort((a,b)=>String(b.o.createdAt).localeCompare(String(a.o.createdAt)));
+  let units={},rev=0,paid=0;
+  all.forEach(({o})=>{if(o.status==="cancelled")return;rev+=+o.total||0;if(o.status!=="new")paid+=+o.total||0;
+    (o.items||[]).forEach(it=>{const p=PRODUCTS.find(p=>p.id===it.id);if(p)Object.entries(p.use).forEach(([k,v])=>units[k]=(units[k]||0)+v*it.qty);});});
+  $("#ownerStats").innerHTML=[["Orders",all.filter(x=>x.o.status!=="cancelled").length],["Ordered",money(rev)],["Paid",money(paid)],
+    ...Object.keys(STOCK).map(k=>[STOCK_LABELS[k]+" left",Math.max(0,STOCK[k]-(units[k]||0))])]
+    .map(([l,v])=>'<div class="stat"><b>'+esc(v)+'</b><span>'+l+'</span></div>').join("");
+  if(!all.length){$("#ordersBody").innerHTML='<tr><td colspan="8" class="note">No orders yet. They show up here as soon as customers place them.</td></tr>';return;}
+  $("#ordersBody").innerHTML=all.map(({doc,i,o})=>'<tr><td><b>'+esc(o.code)+'</b></td><td>'+esc(new Date(o.createdAt).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))+'</td><td>'+esc(o.name)+'</td><td>'+esc(o.contact)+'</td><td>'+
+    (o.items||[]).map(it=>esc(it.qty)+"× "+esc(it.name)).join("<br>")+(o.notes?'<br><span class="note">'+esc(o.notes)+'</span>':'')+'</td><td>'+(o.how==="dorm"?"Dorm: "+esc(o.dorm):"Pickup")+'</td><td class="num">'+money(+o.total||0)+'</td><td>'+
+    '<select aria-label="Status for '+esc(o.code)+'" data-doc="'+esc(doc)+'" data-i="'+i+'">'+["new","paid","packed","picked up","cancelled"].map(s=>'<option'+(o.status===s?" selected":"")+'>'+s+'</option>').join("")+'</select></td></tr>').join("");
+  document.querySelectorAll("select[data-doc]").forEach(sel=>sel.onchange=async()=>{
+    const d=ORDERS.find(x=>x.id===sel.dataset.doc);if(!d)return;
+    const list=JSON.parse(JSON.stringify(d.data.orders));list[+sel.dataset.i].status=sel.value;
+    try{await db.doc("orders/"+d.id).update({orders:list});}catch(_){sel.value=d.data.orders[+sel.dataset.i].status;}
+  });
+}
+
+// ===== boot =====
+renderMenu(); applySettings();
+(async()=>{
+  if(!window.claude||!claude.use)return;
+  try{
+    [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
+    if(user){uid=await user.id();isOwner=(await user.isOwner())??false;const w=await user.can("data.write");if(w===false)canWrite=false;}
+    if(!db)return;
+    db.doc("settings/shop").onSnapshot(s=>{if(s.exists){S=Object.assign({},DEFAULTS,s.data());applySettings();}},()=>{});
+    if(isOwner){fillOwner();
+      db.collection("orders").onSnapshot(q=>{ORDERS=q.docs.filter(d=>d.exists).map(d=>({id:d.id,data:d.data()}));renderOrders();},()=>{});}
+  }catch(_){}
+})();
+
+// ===== hero: a soft 3D pile of mochis =====
+(function(){
+  const c=$("#pile"),x=c.getContext("2d");
+  const cols=["#ff8fc3","#8fd3ff","#c9b6ff","#9fe3c4","#ffc59a","#fff09a"];
+  function draw(){const r=c.getBoundingClientRect();if(!r.width)return;const d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;x.setTransform(d,0,0,d,0,0);
+    const W=r.width,H=r.height;x.clearRect(0,0,W,H);let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+    const rows=[[4,.84],[3,.64],[2,.45],[1,.27]];
+    rows.forEach(([n,yf],ri)=>{for(let i=0;i<n;i++){const rx=W*.11+rnd()*3,ry=rx*.74;const cx=W/2+(i-(n-1)/2)*rx*2.02+(rnd()-.5)*6,cy=H*yf;const col=cols[(i*2+ri)%cols.length];
+      x.fillStyle="rgba(150,110,200,.18)";x.beginPath();x.ellipse(cx,cy+ry*.92,rx*.85,ry*.2,0,0,7);x.fill();
+      const g=x.createRadialGradient(cx-rx*.35,cy-ry*.45,rx*.08,cx,cy,rx*1.1);g.addColorStop(0,"#ffffff");g.addColorStop(.35,col);g.addColorStop(1,col);
+      x.fillStyle=g;x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);x.fill();
+      x.fillStyle="rgba(255,255,255,.85)";x.beginPath();x.ellipse(cx-rx*.4,cy-ry*.45,rx*.22,ry*.12,-.4,0,7);x.fill();
+      x.fillStyle="#4a2a45";x.beginPath();x.arc(cx-rx*.28,cy+ry*.08,Math.max(1.6,rx*.07),0,7);x.arc(cx+rx*.28,cy+ry*.08,Math.max(1.6,rx*.07),0,7);x.fill();
+      x.fillStyle="rgba(255,120,170,.55)";x.beginPath();x.ellipse(cx-rx*.48,cy+ry*.3,rx*.12,ry*.08,0,0,7);x.ellipse(cx+rx*.48,cy+ry*.3,rx*.12,ry*.08,0,0,7);x.fill();
+      x.strokeStyle="#4a2a45";x.lineWidth=Math.max(1.2,rx*.05);x.lineCap="round";x.beginPath();x.arc(cx,cy+ry*.22,rx*.12,.15*Math.PI,.85*Math.PI);x.stroke();}});}
+  draw();addEventListener("resize",draw);
+})();
+// ===== floating squishy friends (original drawings) =====
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const FRIENDS={
+ ghost:(id)=>'<svg viewBox="0 0 120 120"><defs><radialGradient id="'+id+'" cx=".36" cy=".28" r=".8"><stop offset="0" stop-color="#fffdf8"/><stop offset=".45" stop-color="#f6e6d6"/><stop offset="1" stop-color="#d9bfa8"/></radialGradient></defs>'+
+   '<path d="M20 64 C20 30 40 12 60 12 C80 12 100 30 100 64 L100 92 C100 100 93 104 88 98 C83 92 79 104 72 104 C66 104 64 96 60 96 C56 96 54 104 48 104 C41 104 37 92 32 98 C27 104 20 100 20 92 Z" fill="url(#'+id+')"/>'+
+   '<ellipse cx="16" cy="70" rx="9" ry="14" fill="url(#'+id+')"/><ellipse cx="104" cy="70" rx="9" ry="14" fill="url(#'+id+')"/>'+
+   '<ellipse cx="44" cy="30" rx="12" ry="6" fill="#fff" opacity=".8" transform="rotate(-25 44 30)"/>'+
+   '<circle cx="45" cy="58" r="6" fill="#3b2418"/><circle cx="75" cy="58" r="6" fill="#3b2418"/><circle cx="47" cy="56" r="2" fill="#fff"/><circle cx="77" cy="56" r="2" fill="#fff"/>'+
+   '<ellipse cx="37" cy="69" rx="6" ry="3" fill="#ff9ec7" opacity=".8"/><ellipse cx="83" cy="69" rx="6" ry="3" fill="#ff9ec7" opacity=".8"/>'+
+   '<path d="M55 66 q5 5 10 0" stroke="#3b2418" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>',
+ buddy:(id)=>'<svg viewBox="0 0 120 120"><defs><radialGradient id="'+id+'" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffef"/><stop offset=".5" stop-color="#f1f5b8"/><stop offset="1" stop-color="#cdd77e"/></radialGradient></defs>'+
+   '<ellipse cx="22" cy="58" rx="16" ry="9" fill="url(#'+id+')" transform="rotate(-35 22 58)"/><ellipse cx="98" cy="58" rx="16" ry="9" fill="url(#'+id+')" transform="rotate(35 98 58)"/>'+
+   '<ellipse cx="40" cy="102" rx="15" ry="10" fill="url(#'+id+')"/><ellipse cx="80" cy="102" rx="15" ry="10" fill="url(#'+id+')"/>'+
+   '<ellipse cx="60" cy="80" rx="30" ry="24" fill="url(#'+id+')"/><circle cx="60" cy="40" r="28" fill="url(#'+id+')"/>'+
+   '<ellipse cx="50" cy="26" rx="9" ry="5" fill="#fff" opacity=".85" transform="rotate(-25 50 26)"/>'+
+   '<circle cx="50" cy="44" r="3.2" fill="#3c4a1e"/><circle cx="70" cy="44" r="3.2" fill="#3c4a1e"/><path d="M56 51 q4 3 8 0" stroke="#3c4a1e" stroke-width="2" fill="none" stroke-linecap="round"/>'+
+   '<ellipse cx="44" cy="51" rx="4" ry="2.2" fill="#ffb0c8" opacity=".75"/><ellipse cx="76" cy="51" rx="4" ry="2.2" fill="#ffb0c8" opacity=".75"/></svg>',
+ mochi:(id,c)=>'<svg viewBox="0 0 120 100"><defs><radialGradient id="'+id+'" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="'+c+'" stop-opacity=".6"/><stop offset="1" stop-color="'+c+'"/></radialGradient></defs>'+
+   '<ellipse cx="60" cy="56" rx="50" ry="38" fill="url(#'+id+')"/><ellipse cx="40" cy="34" rx="13" ry="6" fill="#fff" opacity=".85" transform="rotate(-20 40 34)"/>'+
+   '<circle cx="46" cy="58" r="4" fill="#4a2a45"/><circle cx="74" cy="58" r="4" fill="#4a2a45"/><path d="M55 66 q5 5 10 0" stroke="#4a2a45" stroke-width="2.4" fill="none" stroke-linecap="round"/>'+
+   '<ellipse cx="34" cy="68" rx="7" ry="3.5" fill="#ff7fb0" opacity=".55"/><ellipse cx="86" cy="68" rx="7" ry="3.5" fill="#ff7fb0" opacity=".55"/></svg>',
+ star:(id)=>'<svg viewBox="0 0 100 100"><defs><radialGradient id="'+id+'" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fffef0"/><stop offset=".5" stop-color="#fff09a"/><stop offset="1" stop-color="#f5c94a"/></radialGradient></defs>'+
+   '<path d="M50 8 Q56 8 60 30 Q62 38 70 38 Q92 40 92 46 Q92 52 74 64 Q68 68 70 76 Q76 94 70 96 Q64 98 54 84 Q50 78 46 84 Q36 98 30 96 Q24 94 30 76 Q32 68 26 64 Q8 52 8 46 Q8 40 30 38 Q38 38 40 30 Q44 8 50 8Z" fill="url(#'+id+')" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>'+
+   '<circle cx="41" cy="54" r="3" fill="#4a2a45"/><circle cx="59" cy="54" r="3" fill="#4a2a45"/><path d="M46 61 q4 4 8 0" stroke="#4a2a45" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'
+};
+(function(){
+  const host=document.getElementById("floaters");
+  const list=[["ghost",78,.10,.30],["buddy",70,.88,.22],["mochi",54,.06,.72,"#ff8fc3"],["mochi",46,.92,.66,"#8fd3ff"],["star",40,.52,.08],["ghost",42,.80,.88],["mochi",38,.30,.92,"#c9b6ff"]];
+  const items=list.map((f,i)=>{const el=document.createElement("div");el.className="floater";const id="fl"+i;
+    el.innerHTML=FRIENDS[f[0]](id,f[4]);const depth=f[1]/78;el.style.width=f[1]+"px";el.style.opacity=String(.55+.45*depth);
+    if(depth<.6)el.style.filter+=" blur(.6px)";host.appendChild(el);
+    return {el,size:f[1],fx:f[2],fy:f[3],depth,ph:i*1.7,sp:.00018+.00012*depth};});
+  function place(t){const W=innerWidth,H=innerHeight,small=W<760;
+    items.forEach((it,i)=>{if(small&&i>3){it.el.hidden=true;return;}it.el.hidden=false;
+      const sz=small?it.size*.7:it.size;it.el.style.width=sz+"px";
+      const site=Math.min(1120,W-32),margin=(W-site)/2; // keep friends in the side margins, off the text
+      const ax=margin>70?(it.fx>.5?(W-margin/2)/W:(margin/2)/W):(it.fx>.5?.95:.05);
+      const x=ax*W+Math.sin(t*it.sp+it.ph)*40*it.depth-sz/2;
+      const y=it.fy*H+Math.cos(t*it.sp*1.3+it.ph)*30*it.depth+Math.sin(t*.002+it.ph)*6-sz/2;
+      const rot=Math.sin(t*.0009+it.ph)*8;const sq=1+Math.sin(t*.003+it.ph)*.035;
+      it.el.style.transform="translate("+x.toFixed(1)+"px,"+y.toFixed(1)+"px) rotate("+rot.toFixed(1)+"deg) scale("+sq.toFixed(3)+","+(2-sq).toFixed(3)+")";});}
+  if(RM){place(0);addEventListener("resize",()=>place(0));return;}
+  (function loop(t){if(!document.hidden)place(t);requestAnimationFrame(loop);})(0);
+})();
+
+// ===== cat-face trail (original drawings) =====
+function catSVG(id,o){
+  // o: fur, dark (shade/stripes), muzzle, eye color, face, stripes, mask, patch
+  const g='<defs><radialGradient id="'+id+'" cx=".42" cy=".38" r=".75"><stop offset="0" stop-color="'+o.light+'"/><stop offset=".6" stop-color="'+o.fur+'"/><stop offset="1" stop-color="'+o.dark+'"/></radialGradient>'+
+    '<radialGradient id="'+id+'e" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="'+o.eye+'"/><stop offset="1" stop-color="'+o.eyeDark+'"/></radialGradient></defs>';
+  const head='M50 92 C22 92 8 76 8 58 C8 46 12 38 16 33 L14 8 L36 24 C41 22 45 21 50 21 C55 21 59 22 64 24 L86 8 L84 33 C88 38 92 46 92 58 C92 76 78 92 50 92 Z';
+  let body='<path d="'+head+'" fill="#fff" stroke="#fff" stroke-width="9" stroke-linejoin="round"/>'+  // white sticker outline
+    '<path d="'+head+'" fill="url(#'+id+')"/>'+
+    '<path d="M19 30 L18 14 L32 25 Z M81 30 L82 14 L68 25 Z" fill="#f4a9b8" opacity=".85"/>';
+  if(o.stripes)body+='<path d="M42 24 q8 8 0 16 M50 22 v18 M58 24 q-8 8 0 16 M12 52 q10 2 14 8 M88 52 q-10 2 -14 8 M10 62 q10 0 14 4 M90 62 q-10 0 -14 4" stroke="'+o.dark+'" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".75"/>';
+  if(o.patch)body+='<path d="'+o.patch+'" fill="'+o.patchColor+'" opacity=".95"/>';
+  if(o.mask)body+='<ellipse cx="50" cy="66" rx="20" ry="16" fill="'+o.mask+'" opacity=".55"/>';
+  body+='<ellipse cx="50" cy="72" rx="17" ry="12" fill="'+o.muzzle+'" opacity=".9"/>';
+  const E=(cx)=>'<ellipse cx="'+cx+'" cy="54" rx="9" ry="9.5" fill="url(#'+id+'e)"/><ellipse cx="'+cx+'" cy="54.5" rx="'+(o.slit?2.2:5.5)+'" ry="7.5" fill="#111"/><circle cx="'+(cx-3)+'" cy="50.5" r="2.4" fill="#fff"/>';
+  let face="";
+  switch(o.face){
+    case "scream": face='<ellipse cx="36" cy="54" rx="3.2" ry="3.6" fill="#111"/><ellipse cx="64" cy="54" rx="3.2" ry="3.6" fill="#111"/><path d="M47 63 h6 l-3 3z" fill="#c76a7a"/><ellipse cx="50" cy="78" rx="10" ry="13" fill="#2b1418"/><ellipse cx="50" cy="85" rx="6" ry="4" fill="#d9677d"/>';break;
+    case "sideeye": face='<ellipse cx="36" cy="54" rx="9" ry="6" fill="#fff"/><ellipse cx="64" cy="54" rx="9" ry="6" fill="#fff"/><circle cx="41" cy="54" r="4.5" fill="#111"/><circle cx="69" cy="54" r="4.5" fill="#111"/><path d="M27 49 h18 M55 49 h18" stroke="'+o.dark+'" stroke-width="3" stroke-linecap="round"/><path d="M47 64 h6 l-3 3z" fill="#c76a7a"/><path d="M44 71 h12" stroke="#3a2a2a" stroke-width="2" stroke-linecap="round"/>';break;
+    case "shades": face='<path d="M24 48 h22 q0 12 -11 12 q-11 0 -11 -12z M54 48 h22 q0 12 -11 12 q-11 0 -11 -12z" fill="#111"/><path d="M46 50 h8" stroke="#111" stroke-width="2.5"/><path d="M28 50 l6 0" stroke="#fff" stroke-width="2" opacity=".7"/><path d="M47 64 h6 l-3 3z" fill="#c76a7a"/><path d="M42 70 q4 4 8 0 q4 4 8 0" stroke="#3a2a2a" stroke-width="2" fill="none" stroke-linecap="round"/>';break;
+    case "blep": face=E(36)+E(64)+'<path d="M47 64 h6 l-3 3z" fill="#c76a7a"/><path d="M42 69 q4 4 8 0 q4 4 8 0" stroke="#3a2a2a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M47 71 q3 9 6 0z" fill="#e8738c"/>';break;
+    case "shock": face='<circle cx="36" cy="53" r="11" fill="url(#'+id+'e)"/><circle cx="64" cy="53" r="11" fill="url(#'+id+'e)"/><circle cx="36" cy="54" r="7.5" fill="#111"/><circle cx="64" cy="54" r="7.5" fill="#111"/><circle cx="33" cy="50" r="3" fill="#fff"/><circle cx="61" cy="50" r="3" fill="#fff"/><path d="M47 66 h6 l-3 3z" fill="#c76a7a"/><ellipse cx="50" cy="76" rx="3.5" ry="4" fill="#2b1418"/>';break;
+    default: face='<path d="M28 56 q8 -6 16 0 M56 56 q8 -6 16 0" stroke="#2a2020" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M47 64 h6 l-3 3z" fill="#c76a7a"/><path d="M42 70 q4 5 8 0 q4 5 8 0" stroke="#3a2a2a" stroke-width="2" fill="none" stroke-linecap="round"/>';
+  }
+  body+=face+'<path d="M8 66 l20 2 M8 74 l20 -2 M92 66 l-20 2 M92 74 l-20 -2" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" opacity=".85"/>';
+  return '<svg viewBox="-4 0 108 100">'+g+body+'</svg>';
+}
+(function(){
+  if(RM)return;
+  const cats=[
+   {fur:"#e8eae8",light:"#fbfbfa",dark:"#b9bcbc",muzzle:"#fff",eye:"#bfe0f0",eyeDark:"#6aa3c4",face:"scream"},
+   {fur:"#e9a25a",light:"#ffd9a8",dark:"#b8682c",muzzle:"#fff4e6",eye:"#e9d46a",eyeDark:"#9b7a1e",face:"shock",stripes:true},
+   {fur:"#9aa1ad",light:"#cfd4dc",dark:"#66707e",muzzle:"#c5cad3",eye:"#f2b84b",eyeDark:"#b06d12",face:"sideeye"},
+   {fur:"#2a2a30",light:"#55555e",dark:"#141418",muzzle:"#ffffff",eye:"#c9e36b",eyeDark:"#6c8a1e",face:"shades",patch:"M50 92 C40 92 34 84 34 74 C38 62 44 58 50 46 C56 58 62 62 66 74 C66 84 60 92 50 92Z",patchColor:"#ffffff"},
+   {fur:"#f4ead8",light:"#fffaf0",dark:"#d8c4a2",muzzle:"#fffaf2",eye:"#8fc8f0",eyeDark:"#2f6fa8",face:"blep",mask:"#5a4030",slit:true},
+   {fur:"#f6f0e8",light:"#ffffff",dark:"#d6c8b8",muzzle:"#ffffff",eye:"#9fd08a",eyeDark:"#4e8a3a",face:"happy",patch:"M16 33 L14 8 L36 24 C30 28 26 40 24 48 C18 46 14 40 16 33Z M86 8 L84 33 C86 40 82 46 76 46 C74 36 70 28 64 24Z",patchColor:"#e08a3c"}
+  ];
+const els=cats.map((c,i)=>{const d=document.createElement("div");d.className="trail";d.setAttribute("aria-hidden","true");d.innerHTML=catSVG("ct"+i,c);document.body.appendChild(d);return {el:d,x:-100,y:-100};});
+  let tx=-100,ty=-100,last=0,running=false;
+  function onMove(e){const p=e.touches?e.touches[0]:e;if(!p)return;tx=p.clientX;ty=p.clientY;
+    if(last===0)els.forEach(c=>{c.x=tx;c.y=ty;});last=performance.now();els.forEach(c=>c.el.style.opacity="1");if(!running){running=true;requestAnimationFrame(step);}}
+  function step(now){let px=tx+14,py=ty+14;
+    els.forEach((c,i)=>{c.x+=(px-c.x)*.35;c.y+=(py-c.y)*.35;const s=1-i*.07;
+      c.el.style.transform="translate("+(c.x-24).toFixed(1)+"px,"+(c.y-24).toFixed(1)+"px) scale("+s.toFixed(2)+") rotate("+(Math.sin(now*.006+i)*10).toFixed(1)+"deg)";
+      px=c.x-20*(i%2?-.4:1);py=c.y+14;});
+    if(now-last>1400){els.forEach(c=>c.el.style.opacity="0");if(now-last>2000){running=false;last=0;return;}}
+    requestAnimationFrame(step);}
+  addEventListener("pointermove",onMove,{passive:true});
+  addEventListener("touchmove",onMove,{passive:true});
+})();
+</script>
